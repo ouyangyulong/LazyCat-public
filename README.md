@@ -40,3 +40,9 @@
 ## 许可证
 
 LazyCat 自有代码采用 [PolyForm Noncommercial 1.0.0](LICENSE)。第三方组件保留各自的许可和版权声明，见 [第三方组件](THIRD_PARTY_NOTICES.md)。
+
+<h2 align="center">请支持作者</h2>
+
+<p align="center">
+  <img src="src/LazyCat/Assets/AppreciationCode.jpg" width="420" alt="作者赏赞码">
+</p>
