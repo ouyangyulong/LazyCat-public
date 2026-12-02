@@ -1,0 +1,245 @@
+--- a/jxrgluelib/JXRGlueJxr.c
++++ b/jxrgluelib/JXRGlueJxr.c
+@@ -30,6 +30,14 @@
+ #include <JXRGlue.h>
+ #include <wchar.h>
+ 
++// LazyCat: clear contexts on termination and release unfinished banded decodes.
++static ERR LazyCatJxrEndContext(CTXSTRCODEC *context)
++{
++    CTXSTRCODEC value = *context;
++    *context = NULL;
++    return value ? ImageStrDecTerm(value) : WMP_errSuccess;
++}
++
+ 
+ static const char szHDPhotoFormat[] = "<dc:format>image/vnd.ms-photo</dc:format>";
+ const U32 IFDEntryTypeSizes[] = { 0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8 };
+@@ -1958,6 +1966,8 @@
+     wmiBI.pv = pb;
+     wmiBI.cLine = pRect->Height;
+     wmiBI.cbStride = cbStride;
++    wmiBI.pvBuffer = pb;
++    wmiBI.cbBuffer = (size_t)cbStride * pRect->Height;
+ #ifdef REENTRANT_MODE
+     // In REENTRANT_MODE, we allow rectangles with any top left corner (not just (0,0))
+ #else
+@@ -2022,7 +2032,7 @@
+             pID->WMP.cLinesDecoded = 0;
+             pID->WMP.cLinesCropped = 0;
+             pID->WMP.fFirstNonZeroDecode = FALSE;
+-            FailIf(ICERR_OK != ImageStrDecTerm(pID->WMP.ctxSC), WMP_errFail);
++            FailIf(ICERR_OK != LazyCatJxrEndContext(&pID->WMP.ctxSC), WMP_errFail);
+             FailIf(NULL == pID->WMP.wmiSCP.pWStream, WMP_errFail);
+             Call(pID->WMP.wmiSCP.pWStream->SetPos(pID->WMP.wmiSCP.pWStream, pID->WMP.cMarker));
+             FailIf(ICERR_OK != ImageStrDecInit(&pID->WMP.wmiI, &pID->WMP.wmiSCP, &pID->WMP.ctxSC), WMP_errFail);
+@@ -2052,7 +2062,7 @@
+             wmiBI.uiFirstMBRow = i;
+             wmiBI.uiLastMBRow = i;
+             if (ICERR_OK != ImageStrDecDecode(pID->WMP.ctxSC, &wmiBI, &cLinesDecoded)) {
+-                ImageStrDecTerm(pID->WMP.ctxSC);
++                LazyCatJxrEndContext(&pID->WMP.ctxSC);
+                 FailIf(TRUE, WMP_errFail);
+             }
+             pID->WMP.cLinesDecoded = cLinesDecoded;
+@@ -2077,14 +2087,14 @@
+ 
+         // If we're past the top of the image, then we're done, so terminate.
+         if ((ULong)linesperMBRow * (cMBRow - 1) >= (U32) pID->WMP.cLinesCropped + pID->WMP.wmiI.cROIHeight) {
+-            FailIf(ICERR_OK != ImageStrDecTerm(pID->WMP.ctxSC), WMP_errFail);
++            FailIf(ICERR_OK != LazyCatJxrEndContext(&pID->WMP.ctxSC), WMP_errFail);
+         }
+         pID->WMP.DecoderCurrMBRow = cMBRow; // Set to next possible MBRow that is decodable
+ 
+ #else
+         FailIf(ICERR_OK != ImageStrDecInit(&pID->WMP.wmiI, &pID->WMP.wmiSCP, &pID->WMP.ctxSC), WMP_errFail);
+         FailIf(ICERR_OK != ImageStrDecDecode(pID->WMP.ctxSC, &wmiBI), WMP_errFail);
+-        FailIf(ICERR_OK != ImageStrDecTerm(pID->WMP.ctxSC), WMP_errFail);
++        FailIf(ICERR_OK != LazyCatJxrEndContext(&pID->WMP.ctxSC), WMP_errFail);
+ #endif //REENTRANT_MODE
+ 
+         if(pID->WMP.bHasAlpha)//planar alpha
+@@ -2145,7 +2155,7 @@
+         if (cMBRowStart < pID->WMP.DecoderCurrAlphaMBRow)
+         {
+             pID->WMP.DecoderCurrAlphaMBRow = 0;
+-            FailIf(ICERR_OK != ImageStrDecTerm(pID->WMP.ctxSC_Alpha), WMP_errFail);
++            FailIf(ICERR_OK != LazyCatJxrEndContext(&pID->WMP.ctxSC_Alpha), WMP_errFail);
+             FailIf(ICERR_OK != ImageStrDecInit(&pID->WMP.wmiI_Alpha, &pID->WMP.wmiSCP_Alpha, &pID->WMP.ctxSC_Alpha), WMP_errFail);
+         }
+ 
+@@ -2155,21 +2165,21 @@
+             wmiBI.uiFirstMBRow = i;
+             wmiBI.uiLastMBRow = i;
+             if (ICERR_OK != ImageStrDecDecode(pID->WMP.ctxSC_Alpha, &wmiBI, &cLinesDecoded)) {
+-                ImageStrDecTerm(pID->WMP.ctxSC_Alpha);
++                LazyCatJxrEndContext(&pID->WMP.ctxSC_Alpha);
+                 FailIf(TRUE, WMP_errFail);
+             }
+         }
+ 
+         // If we're past the top of the image, then we're done, so terminate
+         if ((ULong)linesperMBRow * (cMBRow - 1) >= (U32) pID->WMP.cLinesCropped + pID->WMP.wmiI.cROIHeight) {
+-            FailIf(ICERR_OK != ImageStrDecTerm(pID->WMP.ctxSC_Alpha), WMP_errFail);
++            FailIf(ICERR_OK != LazyCatJxrEndContext(&pID->WMP.ctxSC_Alpha), WMP_errFail);
+         }
+         pID->WMP.DecoderCurrAlphaMBRow = cMBRow; // Set to next possible MBRow that is decodable
+         wmiBI.pv = pb;
+ #else
+         FailIf(ICERR_OK != ImageStrDecInit(&pID->WMP.wmiI_Alpha, &pID->WMP.wmiSCP_Alpha, &pID->WMP.ctxSC_Alpha), WMP_errFail);
+         FailIf(ICERR_OK != ImageStrDecDecode(pID->WMP.ctxSC_Alpha, &wmiBI), WMP_errFail);
+-        FailIf(ICERR_OK != ImageStrDecTerm(pID->WMP.ctxSC_Alpha), WMP_errFail);
++        FailIf(ICERR_OK != LazyCatJxrEndContext(&pID->WMP.ctxSC_Alpha), WMP_errFail);
+ #endif //REENTRANT_MODE
+     }
+ 
+@@ -2266,6 +2276,8 @@
+         goto Cleanup;
+ 
+     pID = *ppID;
++    LazyCatJxrEndContext(&pID->WMP.ctxSC);
++    LazyCatJxrEndContext(&pID->WMP.ctxSC_Alpha);
+ 
+     // Free descriptive metadata
+     FreeDescMetadata(&pID->WMP.sDescMetadata.pvarImageDescription);
+--- a/image/sys/windowsmediaphoto.h
++++ b/image/sys/windowsmediaphoto.h
+@@ -412,6 +412,8 @@
+ } CWMIStrCodecParam;
+ 
+ typedef struct tagCWMImageBufferInfo {
++    void* pvBuffer;     // LazyCat: actual allocation bounds, before banded pointer adjustment
++    size_t cbBuffer;
+     void* pv;           // pointer to scanline buffer
+     size_t cLine;       // count of scanlines
+     size_t cbStride;    // count of BYTE for stride
+--- a/image/decode/strdec.c
++++ b/image/decode/strdec.c
+@@ -609,6 +609,15 @@
+     }
+ }
+ 
++// LazyCat: banded decodes keep a virtual frame pointer but own only this allocation.
++static Bool LazyCatJxrBufferContains(const CWMImageBufferInfo *buffer, const void *pointer, size_t count)
++{
++    const size_t first = (size_t)(buffer->pvBuffer ? buffer->pvBuffer : buffer->pv);
++    const size_t bytes = buffer->pvBuffer ? buffer->cbBuffer : buffer->cbStride * buffer->cLine;
++    const size_t address = (size_t)pointer;
++    return address >= first && count <= bytes && address - first <= bytes - count;
++}
++
+ // write one MB row of Y_ONLY/CF_ALPHA/YUV_444/N_CHANNEL to output buffer
+ Void outputNChannel(CWMImageStrCodec * pSC, size_t iFirstRow, size_t iFirstColumn, size_t cWidth, size_t cHeight, size_t iShift, PixelI iBias)
+ {
+@@ -646,11 +655,8 @@
+         case BD_8:
+             for(iRow = iFirstRow; iRow < cHeight; iRow ++){
+                 for(iColumn = iFirstColumn, iY = pOffsetY[iRow]; iColumn < cWidth; iColumn ++){
+-                    if((iY + pOffsetX[iColumn] + cChannel - 1) * sizeof(U8) >= pSC->WMIBI.cbStride * pSC->WMIBI.cLine) { // sanity check!
+-                        //assert(0);
+-                        break;
+-                    }
+                     U8 * pDst = (U8 *)pSC->WMIBI.pv + iY + pOffsetX[iColumn];
++                    if (!LazyCatJxrBufferContains(&pSC->WMIBI, pDst, cChannel * sizeof(U8))) break;
+ 
+                     for(iChannel = 0; iChannel < cChannel; iChannel ++){
+                         PixelI p = ((pChannel[iChannel & 15][((iColumn >> 4) << 8) + idxCC[iRow][iColumn & 15]] + iBias) >> iShift);
+@@ -664,11 +670,8 @@
+         case BD_16:
+             for(iRow = iFirstRow; iRow < cHeight; iRow ++){
+                 for(iColumn = iFirstColumn, iY = pOffsetY[iRow]; iColumn < cWidth; iColumn ++){
+-                    if((iY + pOffsetX[iColumn] + cChannel - 1) * sizeof(U16) >= pSC->WMIBI.cbStride * pSC->WMIBI.cLine) { // sanity check!
+-                        //assert(0);
+-                        break;
+-                    }
+                     U16 * pDst = (U16 *)pSC->WMIBI.pv + iY + pOffsetX[iColumn];
++                    if (!LazyCatJxrBufferContains(&pSC->WMIBI, pDst, cChannel * sizeof(U16))) break;
+ 
+                     for(iChannel = 0; iChannel < cChannel; iChannel ++){
+                         PixelI p = ((pChannel[iChannel & 15][((iColumn >> 4) << 8) + idxCC[iRow][iColumn & 15]] + iBias) >> iShift);
+@@ -683,11 +686,8 @@
+         case BD_16S:
+             for(iRow = iFirstRow; iRow < cHeight; iRow ++){
+                 for(iColumn = iFirstColumn, iY = pOffsetY[iRow]; iColumn < cWidth; iColumn ++){
+-                    if((iY + pOffsetX[iColumn] + cChannel - 1) * sizeof(I16) >= pSC->WMIBI.cbStride * pSC->WMIBI.cLine) { // sanity check!
+-                        //assert(0);
+-                        break;
+-                    }
+                     I16 * pDst = (I16 *)pSC->WMIBI.pv + iY + pOffsetX[iColumn];
++                    if (!LazyCatJxrBufferContains(&pSC->WMIBI, pDst, cChannel * sizeof(I16))) break;
+ 
+                     for(iChannel = 0; iChannel < cChannel; iChannel ++){
+                         PixelI p = ((pChannel[iChannel & 15][((iColumn >> 4) << 8) + idxCC[iRow][iColumn & 15]] + iBias) >> iShift);
+@@ -702,11 +702,8 @@
+         case BD_16F:
+             for(iRow = iFirstRow; iRow < cHeight; iRow ++){
+                 for(iColumn = iFirstColumn, iY = pOffsetY[iRow]; iColumn < cWidth; iColumn ++){
+-                    if((iY + pOffsetX[iColumn] + cChannel - 1) * sizeof(U16) >= pSC->WMIBI.cbStride * pSC->WMIBI.cLine) { // sanity check!
+-                        //assert(0);
+-                        break;
+-                    }
+                     U16 * pDst = (U16 *)pSC->WMIBI.pv + iY + pOffsetX[iColumn];
++                    if (!LazyCatJxrBufferContains(&pSC->WMIBI, pDst, cChannel * sizeof(U16))) break;
+ 
+                     for(iChannel = 0; iChannel < cChannel; iChannel ++){
+                         PixelI p = ((pChannel[iChannel & 15][((iColumn >> 4) << 8) + idxCC[iRow][iColumn & 0xf]] + iBias) >> iShift);
+@@ -720,11 +717,8 @@
+         case BD_32:
+             for(iRow = iFirstRow; iRow < cHeight; iRow ++){
+                 for(iColumn = iFirstColumn, iY = pOffsetY[iRow]; iColumn < cWidth; iColumn ++){
+-                    if((iY + pOffsetX[iColumn] + cChannel - 1) * sizeof(U32) >= pSC->WMIBI.cbStride * pSC->WMIBI.cLine) { // sanity check!
+-                        //assert(0);
+-                        break;
+-                    }
+                     U32 * pDst = (U32 *)pSC->WMIBI.pv + iY + pOffsetX[iColumn];
++                    if (!LazyCatJxrBufferContains(&pSC->WMIBI, pDst, cChannel * sizeof(U32))) break;
+ 
+                     for(iChannel = 0; iChannel < cChannel; iChannel ++){
+                         PixelI p = ((pChannel[iChannel & 15][((iColumn >> 4) << 8) + idxCC[iRow][iColumn & 0xf]] + iBias) >> iShift);
+@@ -739,11 +733,8 @@
+         case BD_32S:
+             for(iRow = iFirstRow; iRow < cHeight; iRow ++){
+                 for(iColumn = iFirstColumn, iY = pOffsetY[iRow]; iColumn < cWidth; iColumn ++){
+-                    if((iY + pOffsetX[iColumn] + cChannel - 1) * sizeof(U32) >= pSC->WMIBI.cbStride * pSC->WMIBI.cLine) { // sanity check!
+-                        //assert(0);
+-                        break;
+-                    }
+                     I32 * pDst = (I32 *)pSC->WMIBI.pv + iY + pOffsetX[iColumn];
++                    if (!LazyCatJxrBufferContains(&pSC->WMIBI, pDst, cChannel * sizeof(I32))) break;
+ 
+                     for(iChannel = 0; iChannel < cChannel; iChannel ++){
+                         PixelI p = ((pChannel[iChannel & 15][((iColumn >> 4) << 8) + idxCC[iRow][iColumn & 0xf]] + iBias) >> iShift);
+@@ -758,11 +749,8 @@
+         case BD_32F:
+             for(iRow = iFirstRow; iRow < cHeight; iRow ++){
+                 for(iColumn = iFirstColumn, iY = pOffsetY[iRow]; iColumn < cWidth; iColumn ++){
+-                    if((iY + pOffsetX[iColumn] + cChannel - 1) * sizeof(float) >= pSC->WMIBI.cbStride * pSC->WMIBI.cLine) { // sanity check!
+-                        //assert(0);
+-                        break;
+-                    }
+                     float * pDst = (float *)pSC->WMIBI.pv + iY + pOffsetX[iColumn];
++                    if (!LazyCatJxrBufferContains(&pSC->WMIBI, pDst, cChannel * sizeof(float))) break;
+ 
+                     for(iChannel = 0; iChannel < cChannel; iChannel ++){
+                         PixelI p = ((pChannel[iChannel & 15][((iColumn >> 4) << 8) + idxCC[iRow][iColumn & 0xf]] + iBias) >> iShift);
+@@ -917,7 +905,7 @@
+ 
+ // Sanity checks
+ #define Ptr_SanityCheck(WMIBI, pDst, T) \
+-    if((pDst) > (T*)((U8*)WMIBI.pv + WMIBI.cbStride * WMIBI.cLine - 1 - (sizeof(T) - 1))) \
++    if (!LazyCatJxrBufferContains(&(WMIBI), (pDst), sizeof(T))) \
+         return ICERR_ERROR
+ // !Sanity checks
+ 
+@@ -1793,9 +1781,9 @@
+     for(iRow = iFirstRow; iRow < cHeight; iRow ++) {\
+         size_t iOffsetY;\
+         for(iColumn = iFirstColumn, iOffsetY = pOffsetY[iRow]; iColumn < cWidth; iColumn ++){\
+-            if((iOffsetY + pOffsetX[iColumn] + 2) * sizeof(type) >= pSC->WMIBI.cbStride * pSC->WMIBI.cLine) /* sanity check */ \
++            type *pT = (type*)(U8 *)pSC->WMIBI.pv + iOffsetY + pOffsetX[iColumn];\
++            if (!LazyCatJxrBufferContains(&pSC->WMIBI, pT, 3 * sizeof(type))) \
+                 return ICERR_ERROR;\
+-            type *pT = (type*)(U8 *)pSC->WMIBI.pv + iOffsetY + pOffsetX[iColumn];\
+             pT[2] = pT[1] = pT[0]; \
+             pT += nCh; \
+         } \

@@ -1,0 +1,32 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:LazyCat"
+             xmlns:controls="using:LazyCat.Controls"
+             x:Class="LazyCat.App" Name="{x:Static local:ProductIdentity.Name}" RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <x:Double x:Key="LazyCatSmallUiFontSize">11</x:Double>
+      <ResourceDictionary.MergedDictionaries>
+      <ResourceInclude Source="avares://LazyCat/Styles/DefaultPalette.axaml" />
+    </ResourceDictionary.MergedDictionaries></ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://LazyCat/Styles/MenuGlyphs.axaml" />
+    <StyleInclude Source="avares://LazyCat/Styles/SelectionFeedback.axaml" />
+    <Style Selector=":is(Control)">
+      <Setter Property="ToolTip.Placement" Value="Bottom" />
+      <Setter Property="ToolTip.VerticalOffset" Value="6" />
+    </Style>
+    <Style Selector="ToolTip">
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource LazyCatToolbarBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+    </Style>
+    <Style Selector="controls|PageTurnOverlay">
+      <Setter Property="BlankPageBrush" Value="{DynamicResource LazyCatBlankPageBrush}" />
+    </Style>
+  </Application.Styles>
+</Application>

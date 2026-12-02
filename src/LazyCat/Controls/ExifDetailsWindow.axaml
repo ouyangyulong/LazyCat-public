@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="using:LazyCat.Core" xmlns:services="using:LazyCat.Services"
+        x:Class="LazyCat.Controls.ExifDetailsWindow"
+        Width="420" Height="330" MinWidth="300" MinHeight="200"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+  <Grid Margin="12" RowDefinitions="Auto,*">
+    <Border BorderBrush="{DynamicResource LazyCatSeparatorBrush}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="132,*" Background="{DynamicResource LazyCatSidebarBrush}">
+        <TextBlock Margin="6,4" Text="项目" FontSize="11" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="1" Margin="6,4" Text="内容" FontSize="11" FontWeight="SemiBold" />
+      </Grid>
+    </Border>
+    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <ItemsControl x:Name="ExifRows">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="core:ExifEntry">
+            <Border BorderBrush="{DynamicResource LazyCatSeparatorBrush}" BorderThickness="0,0,0,1">
+              <Grid ColumnDefinitions="132,*">
+                <TextBlock Margin="6,3" Text="{Binding Label, Converter={x:Static services:GlyphSafeText.Converter}}"
+                           FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource LazyCatSecondaryTextBrush}" />
+                <SelectableTextBlock Grid.Column="1" Margin="6,3"
+                                     Text="{Binding Value, Converter={x:Static services:GlyphSafeText.Converter}}"
+                                     FontSize="11" TextWrapping="Wrap" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </Grid>
+</Window>

@@ -1,0 +1,150 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:LazyCat" xmlns:controls="using:LazyCat.Controls"
+             x:Class="LazyCat.Controls.FileGrid" Focusable="True">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.search-folder"><Setter Property="Foreground" Value="{DynamicResource LazyCatReaderSecondaryTextBrush}" /></Style>
+    <Style Selector="TextBlock.file-name"><Setter Property="Foreground" Value="{DynamicResource LazyCatReaderTextBrush}" /></Style>
+    <Style Selector="Border.file-tile"><Setter Property="Background" Value="Transparent" /></Style>
+    <Style Selector="Border.file-tile.selected"><Setter Property="Background" Value="{DynamicResource LazyCatTileSelectionInactiveBrush}" /></Style>
+    <Style Selector=":is(UserControl).selection-active Border.file-tile.selected"><Setter Property="Background" Value="{DynamicResource LazyCatTileSelectionBrush}" /></Style>
+    <Style Selector="Border.file-tile.selected Border.file-label"><Setter Property="Background" Value="{DynamicResource LazyCatTileSelectionInactiveBrush}" /></Style>
+    <Style Selector=":is(UserControl).selection-active Border.file-tile.selected Border.file-label"><Setter Property="Background" Value="{DynamicResource LazyCatTileLabelSelectionBrush}" /></Style>
+    <Style Selector="Border.file-tile.selected TextBlock.file-name"><Setter Property="Foreground" Value="White" /></Style>
+    <Style Selector="Border.file-tile.selected TextBlock.search-folder"><Setter Property="Foreground" Value="#F0F4FA" /></Style>
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <ControlTheme x:Key="GroupHeaderTheme" TargetType="Button">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Background="Transparent"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" />
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="SelectionCheckTheme" TargetType="CheckBox">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent" Padding="3">
+            <Border Width="20" Height="20" BorderBrush="{DynamicResource LazyCatReaderSecondaryTextBrush}" BorderThickness="1" CornerRadius="3" Background="Transparent">
+              <Path Data="M 0,4 L 3,7 L 10,0" Width="11" Height="8" Stretch="Uniform"
+                    Stroke="{DynamicResource LazyCatReaderSecondaryTextBrush}" StrokeThickness="1.25"
+                    StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    IsVisible="{TemplateBinding IsChecked}" />
+            </Border>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <!-- Rows only host virtualized tiles; selection belongs to the individual tile. -->
+    <ControlTheme x:Key="FileGridRowTheme" TargetType="ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter Name="PART_ContentPresenter" Background="Transparent" Foreground="{DynamicResource LazyCatReaderTextBrush}"
+                            Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+  </UserControl.Resources>
+  <Grid Background="Transparent" ClipToBounds="True">
+  <ListBox x:Name="RowsList" Background="Transparent" Foreground="White" Focusable="False"
+           ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
+    <ListBox.ItemsPanel><ItemsPanelTemplate><controls:FileGridRowsPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+    <ListBox.Styles>
+      <Style Selector="ListBoxItem">
+        <Setter Property="Theme" Value="{StaticResource FileGridRowTheme}" />
+      </Style>
+    </ListBox.Styles>
+    <ListBox.ItemTemplate>
+      <DataTemplate DataType="controls:FileGridRow">
+        <StackPanel>
+        <Button Classes="group-header" Theme="{StaticResource GroupHeaderTheme}" IsVisible="{Binding HasGroupTitle}" Height="32" Margin="8,0" Padding="0"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Click="GroupHeaderClick" DoubleTapped="GroupHeaderDoubleTapped">
+          <Grid ColumnDefinitions="16,Auto,*">
+            <Path Data="{Binding Chevron}" Width="10" Height="10" Stretch="Uniform" Stroke="{DynamicResource LazyCatReaderSecondaryTextBrush}" StrokeThickness="1" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding GroupTitle}" FontSize="13" Foreground="{DynamicResource LazyCatReaderTextBrush}" VerticalAlignment="Center" />
+            <Border Grid.Column="2" Height="1" Background="{DynamicResource LazyCatReaderSecondaryTextBrush}" Opacity="0.3" Margin="8,0,0,0" VerticalAlignment="Center" />
+          </Grid>
+        </Button>
+        <ItemsControl ItemsSource="{Binding Entries}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="local:FileEntry">
+              <Grid Width="{Binding ItemWidth}" Height="{Binding TileHeight}" ColumnDefinitions="32,Auto" Margin="8">
+                <CheckBox Theme="{StaticResource SelectionCheckTheme}" IsChecked="{Binding IsSelected, Mode=OneWay}" Click="SelectionCheckClick"
+                          DoubleTapped="SelectionCheckDoubleTapped" HorizontalAlignment="Left" VerticalAlignment="Top"
+                          Background="Transparent" Padding="3" Width="26" MinHeight="26" Margin="0,8,6,0" Focusable="False" />
+              <Border Grid.Column="1" Width="{Binding TileWidth}" Height="{Binding TileHeight}" Padding="8" CornerRadius="3"
+                      Classes="file-tile" Classes.selected="{Binding IsSelected}" Classes.current="{Binding IsCurrent}" PointerPressed="TilePointerPressed"
+                      DoubleTapped="TileDoubleTapped" ToolTip.Tip="{Binding SearchResultHint}">
+                <Grid Width="{Binding ThumbnailWidth}" RowDefinitions="Auto,Auto">
+                  <Grid Classes="preview-box" Width="{Binding ThumbnailWidth}" Height="{Binding ThumbnailHeight}" ClipToBounds="True">
+                  <Image Source="{Binding Thumbnail}" IsVisible="{Binding HasThumbnail}" Width="{Binding ThumbnailWidth}" Height="{Binding ThumbnailHeight}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                  <Border IsVisible="{Binding ShowMediaIndicator}" IsHitTestVisible="False" ZIndex="1" Width="30" Height="30" CornerRadius="15" Background="#99333333" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="{Binding MediaIndicatorMargin}">
+                    <Path Data="M 0,0 L 0,14 L 12,7 Z" Fill="White" Width="12" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="3,0,0,0" />
+                  </Border>
+                  <Image Source="{Binding SystemIcon}" IsVisible="{Binding HasSystemIcon}" Width="{Binding SystemIconSide}" Height="{Binding SystemIconSide}" Stretch="Uniform"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                  <Path IsVisible="{Binding ShowFolderIcon}" Width="58" Height="46" Stretch="Uniform" Fill="{DynamicResource LazyCatFolderPlaceholderBrush}"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" Data="M 0,6 L 0,40 L 56,40 L 56,10 L 26,10 L 20,2 L 0,2 Z" />
+                  <Border IsVisible="{Binding ShowFileIcon}" Width="72" Height="88" Background="#F2F2F2" CornerRadius="3"
+                          HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Kind}" Foreground="#444444" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="6" />
+                  </Border>
+                  <Grid Width="22" Height="22" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="3" IsVisible="{Binding ShowAvailabilityBadge}" IsHitTestVisible="True">
+                    <Border IsVisible="{Binding LocallyAvailable}" Background="White" BorderBrush="#249B24" BorderThickness="1.5" CornerRadius="11">
+                      <Canvas Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path Data="M 3,8 L 6.5,11.5 L 13,4.5" Stroke="#249B24" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" />
+                      </Canvas>
+                    </Border>
+                    <Border IsVisible="{Binding AlwaysAvailable}" Background="#249B24" CornerRadius="11">
+                      <Canvas Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path Data="M 3,8 L 6.5,11.5 L 13,4.5" Stroke="White" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" />
+                      </Canvas>
+                    </Border>
+                    <Border IsVisible="{Binding CloudOnly}" Background="White" CornerRadius="11">
+                      <Canvas Width="20" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path Data="M 5,13.5 C 2.8,13.5 1,11.7 1,9.5 C 1,7.3 2.8,5.5 5,5.5 C 5.7,3.4 7.7,2.5 10,2.5 C 12.9,2.5 15.2,4.4 15.7,7 C 17.6,6.9 19,8.2 19,10.2 C 19,12 17.5,13.5 15.7,13.5 Z"
+                              Stroke="#1685D1" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round" />
+                      </Canvas>
+                    </Border>
+                    <Border IsVisible="{Binding Syncing}" Background="White" CornerRadius="11">
+                      <Path Data="M 3,8 A 6,6 0 0 1 14,5 L 14,1 M 14,5 L 10,5 M 15,10 A 6,6 0 0 1 4,13 L 4,17 M 4,13 L 8,13" Stroke="#1685D1" StrokeThickness="1.5" Width="18" Height="18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Border IsVisible="{Binding AvailabilityUnknown}" Background="White" CornerRadius="11">
+                      <TextBlock Text="?" Foreground="#777777" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                  </Grid>
+                  <Border IsVisible="{Binding IsArchiveDamaged}" Width="28" Height="28" CornerRadius="14" Background="#FFF3F3"
+                          HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                    <Path Stroke="#D71920" StrokeThickness="4" Width="14" Height="14" Stretch="Fill"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" Data="M 0,0 L 14,14 M 14,0 L 0,14" />
+                  </Border>
+                  </Grid>
+                  <Border Grid.Row="1" Classes="file-label" CornerRadius="3"><StackPanel>
+                  <TextBlock Classes="file-name" Text="{Binding DisplayName}" FontSize="12" TextWrapping="Wrap" TextTrimming="None"
+                             TextAlignment="Center" Margin="0,6,0,0" />
+                  <TextBlock Classes="search-folder" Text="{Binding SearchFolder}" IsVisible="{Binding ShowSearchFolder}" FontSize="{DynamicResource LazyCatSmallUiFontSize}"
+                             TextTrimming="CharacterEllipsis" TextAlignment="Center" Margin="0,2,0,0" />
+                  </StackPanel></Border>
+                </Grid>
+              </Border>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        </StackPanel>
+      </DataTemplate>
+    </ListBox.ItemTemplate>
+  </ListBox>
+  <Canvas IsHitTestVisible="False">
+    <Border x:Name="SelectionRectangle" IsVisible="False" Background="#303A88CF" BorderBrush="#82BBEC" BorderThickness="1" />
+  </Canvas>
+  </Grid>
+</UserControl>

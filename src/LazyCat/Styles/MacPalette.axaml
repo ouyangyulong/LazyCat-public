@@ -1,0 +1,20 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="LazyCatFolderPlaceholderBrush">#59A6D8</SolidColorBrush>
+      <SolidColorBrush x:Key="MacControlBrush">#FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="MacHoverBrush">#E2E2E6</SolidColorBrush>
+      <SolidColorBrush x:Key="MacPressedBrush">#D3D3D9</SolidColorBrush>
+      <SolidColorBrush x:Key="MacSelectionBrush">#D8E5F4</SolidColorBrush>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="LazyCatFolderPlaceholderBrush">#79B8E0</SolidColorBrush>
+      <SolidColorBrush x:Key="MacControlBrush">#3B3B40</SolidColorBrush>
+      <SolidColorBrush x:Key="MacHoverBrush">#3C3C42</SolidColorBrush>
+      <SolidColorBrush x:Key="MacPressedBrush">#4B4B53</SolidColorBrush>
+      <SolidColorBrush x:Key="MacSelectionBrush">#354B68</SolidColorBrush>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+  <x:Boolean x:Key="LazyCatShowTreeIcons">True</x:Boolean>
+  <Thickness x:Key="LazyCatInspectorBorderThickness">0</Thickness>
+</ResourceDictionary>

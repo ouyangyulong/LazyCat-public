@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+work/
+.vs/
+.idea/
+outputs/
+/文件预览/
+/Cache/
+/Bookmarks/
+/LazyCat/
+*.nupkg
+*.snupkg
+.DS_Store

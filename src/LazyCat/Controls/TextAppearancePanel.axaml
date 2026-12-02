@@ -1,0 +1,118 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="LazyCat.Controls.TextAppearancePanel" Width="254" UseLayoutRounding="False" Focusable="True" IsTabStop="False">
+  <UserControl.Resources>
+    <ControlTheme x:Key="TextSettingsSpinner" TargetType="ButtonSpinner">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+            <DockPanel>
+              <Grid DockPanel.Dock="Right" RowDefinitions="*,*" Width="36" IsVisible="{TemplateBinding ShowButtonSpinner}">
+                <RepeatButton Name="PART_IncreaseButton" Grid.Row="0" MinWidth="0" MinHeight="0" Height="13" Padding="0" BorderThickness="0" Background="{DynamicResource LazyCatToolbarBrush}" Focusable="False" HorizontalAlignment="Stretch" VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" AutomationProperties.Name="增加">
+                  <Path Width="10" Height="5" Data="M0,3 L3.5,0 L7,3" Stroke="{DynamicResource LazyCatTextBrush}" StrokeThickness="1.5" Stretch="Uniform" />
+                </RepeatButton>
+                <RepeatButton Name="PART_DecreaseButton" Grid.Row="1" MinWidth="0" MinHeight="0" Height="13" Padding="0" BorderThickness="0" Background="{DynamicResource LazyCatToolbarBrush}" Focusable="False" HorizontalAlignment="Stretch" VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" AutomationProperties.Name="减少">
+                  <Path Width="10" Height="5" Data="M0,0 L3.5,3 L7,0" Stroke="{DynamicResource LazyCatTextBrush}" StrokeThickness="1.5" Stretch="Uniform" />
+                </RepeatButton>
+              </Grid>
+              <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+            </DockPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="ComboBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch" /></Style>
+    <Style Selector="Border#AppearanceFrame">
+      <Setter Property="Background" Value="{DynamicResource LazyCatInspectorBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LazyCatSeparatorBrush}" />
+      <Setter Property="BorderThickness" Value="0.5" /><Setter Property="CornerRadius" Value="8" /><Setter Property="Padding" Value="18,16" />
+    </Style>
+    <Style Selector="Border#AppearanceFrame.settings-frame">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" /><Setter Property="CornerRadius" Value="0" /><Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontSize" Value="12" /><Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+    </Style>
+    <Style Selector="ComboBox /template/ Border">
+      <Setter Property="BorderBrush" Value="{DynamicResource LazyCatSeparatorBrush}" />
+    </Style>
+    <Style Selector="ComboBox:focus /template/ Border">
+      <Setter Property="BorderBrush" Value="{DynamicResource LazyCatSeparatorBrush}" />
+    </Style>
+    <Style Selector="ComboBox:focus-within /template/ Border">
+      <Setter Property="BorderBrush" Value="{DynamicResource LazyCatSeparatorBrush}" />
+    </Style>
+    <Style Selector="ComboBox:pointerover /template/ Border">
+      <Setter Property="BorderBrush" Value="{DynamicResource LazyCatSeparatorBrush}" />
+    </Style>
+    <Style Selector="NumericUpDown">
+      <!-- Only the inner text editor takes input focus; arrow presses do not enter editing. -->
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="MinHeight" Value="34" /><Setter Property="Height" Value="34" />
+      <!-- 1 mm at the framework's 96 logical pixels per inch: 96 / 25.4. -->
+      <Setter Property="BorderThickness" Value="3.78" /><Setter Property="CornerRadius" Value="4" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LazyCatSeparatorBrush}" />
+      <Setter Property="Padding" Value="8,0" /><Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="NumericUpDown /template/ ButtonSpinner#PART_Spinner">
+      <Setter Property="Theme" Value="{StaticResource TextSettingsSpinner}" />
+    </Style>
+    <Style Selector="NumericUpDown /template/ ButtonSpinner /template/ RepeatButton:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource LazyCatToolbarBrush}" />
+    </Style>
+    <Style Selector="Button.swatch">
+      <Setter Property="Width" Value="26" /><Setter Property="Height" Value="26" />
+      <Setter Property="MinWidth" Value="0" /><Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" /><Setter Property="CornerRadius" Value="2" />
+      <Setter Property="BorderThickness" Value="0.5" /><Setter Property="BorderBrush" Value="#909090" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" />
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.swatch.selected">
+      <Setter Property="BorderBrush" Value="#397BD5" /><Setter Property="BorderThickness" Value="1" />
+    </Style>
+  </UserControl.Styles>
+  <Border x:Name="AppearanceFrame">
+    <StackPanel x:Name="AppearanceRows" Spacing="12">
+      <Grid ColumnDefinitions="66,*">
+        <TextBlock Classes="label" Text="字体" />
+        <ComboBox x:Name="FontChoice" Grid.Column="1" HorizontalAlignment="Stretch" MinHeight="34" Height="34"
+                  BorderThickness="3.78" BorderBrush="{DynamicResource LazyCatSeparatorBrush}" CornerRadius="4" FontSize="12" Padding="8,0" VerticalContentAlignment="Center"
+                  FocusAdorner="{x:Null}" MaxDropDownHeight="250" IsTextSearchEnabled="True" AutomationProperties.Name="字体">
+          <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}" FontSize="12" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+      </Grid>
+      <Grid ColumnDefinitions="66,*">
+        <TextBlock Classes="label" Text="字号" />
+        <NumericUpDown x:Name="SizeChoice" Grid.Column="1" Minimum="8" Maximum="72" Increment="1" Value="18" FormatString="0.#" AutomationProperties.Name="字号" />
+      </Grid>
+      <Grid ColumnDefinitions="66,*">
+        <TextBlock Classes="label" Text="字间距" />
+        <NumericUpDown x:Name="LetterChoice" Grid.Column="1" Minimum="0" Maximum="10" Increment="0.5" Value="0" FormatString="0.#" AutomationProperties.Name="字间距" />
+      </Grid>
+      <Grid ColumnDefinitions="66,*">
+        <TextBlock Classes="label" Text="行间距" />
+        <NumericUpDown x:Name="LineChoice" Grid.Column="1" Minimum="1" Maximum="3" Increment="0.1" Value="1.6" FormatString="0.0" AutomationProperties.Name="行间距" />
+      </Grid>
+      <Grid x:Name="PageMarginRow" ColumnDefinitions="66,*">
+        <TextBlock Classes="label" Text="页边距" />
+        <NumericUpDown x:Name="PageMarginChoice" Grid.Column="1" Minimum="0" Maximum="96" Increment="1" Value="24" FormatString="0.#" AutomationProperties.Name="四边页边距" />
+      </Grid>
+      <Grid ColumnDefinitions="66,*">
+        <TextBlock Classes="label" Text="背景色" />
+        <Grid x:Name="ColorChoices" Grid.Column="1" ColumnDefinitions="Auto,10,Auto,10,Auto,10,Auto" HorizontalAlignment="Left" />
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

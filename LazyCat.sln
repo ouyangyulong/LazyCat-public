@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LazyCat", "src\LazyCat\LazyCat.csproj", "{5487153D-5DF1-47BA-944C-116B05162F45}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LazyCat.OfficeRenderer", "src\LazyCat.OfficeRenderer\LazyCat.OfficeRenderer.csproj", "{AC1BF572-E527-4F6A-A58D-9AB842FA4FB2}"
+EndProject
+Global
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+        Debug|Any CPU = Debug|Any CPU
+        Release|Any CPU = Release|Any CPU
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+        {AC1BF572-E527-4F6A-A58D-9AB842FA4FB2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {AC1BF572-E527-4F6A-A58D-9AB842FA4FB2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {AC1BF572-E527-4F6A-A58D-9AB842FA4FB2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {AC1BF572-E527-4F6A-A58D-9AB842FA4FB2}.Release|Any CPU.Build.0 = Release|Any CPU
+        {5487153D-5DF1-47BA-944C-116B05162F45}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {5487153D-5DF1-47BA-944C-116B05162F45}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {5487153D-5DF1-47BA-944C-116B05162F45}.Release|Any CPU.ActiveCfg = Release|Any CPU
+        {5487153D-5DF1-47BA-944C-116B05162F45}.Release|Any CPU.Build.0 = Release|Any CPU
+    EndGlobalSection
+EndGlobal

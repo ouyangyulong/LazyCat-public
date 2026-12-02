@@ -1,0 +1,90 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="Window.mac">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+    <Setter Property="Background" Value="{DynamicResource LazyCatToolbarBrush}" />
+  </Style>
+  <Style Selector="Window.mac Button">
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="Window.mac Button.navigation">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Window.mac Button.navigation:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MacHoverBrush}" />
+  </Style>
+  <Style Selector="Window.mac Button.navigation:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Window.mac Button.navigation:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource MacPressedBrush}" />
+  </Style>
+  <Style Selector="Window.mac TextBox.navigation">
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource MacControlBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+    <Setter Property="Padding" Value="9,4" />
+    <Setter Property="Height" Value="30" />
+  </Style>
+  <Style Selector="Window.mac TextBox#SearchInput">
+    <Setter Property="Padding" Value="29,4,8,4" />
+  </Style>
+  <Style Selector="Window.mac ListBox.folder-tree">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+    <Setter Property="Margin" Value="6,0,6,6" />
+  </Style>
+  <Style Selector="Window.mac ListBox.folder-tree ListBoxItem">
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+  </Style>
+  <Style Selector="Window.mac ListBox.folder-tree TextBlock">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="Window.mac ListBox.folder-tree Grid.folder-tree-content">
+    <Setter Property="MinHeight" Value="28" />
+  </Style>
+  <Style Selector="Window.mac ListBox.folder-tree ToggleButton">
+    <Setter Property="MinHeight" Value="28" />
+  </Style>
+  <Style Selector="Window.mac ListBox.folder-tree ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Margin" Value="0,1" />
+  </Style>
+  <Style Selector="Window.mac ListBox.folder-tree ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LazyCatSelectionInactiveBrush}" />
+  </Style>
+  <Style Selector="Window.mac ListBox.folder-tree ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+  </Style>
+  <Style Selector="Window.mac.selection-window-active ListBox.folder-tree:focus-within ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LazyCatSelectionActiveBrush}" />
+  </Style>
+  <Style Selector="Window.mac GridSplitter">
+    <Setter Property="Template">
+      <ControlTemplate><Border Width="1" HorizontalAlignment="Center" Background="{DynamicResource LazyCatSeparatorBrush}" /></ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Window.mac Button.page-control">
+    <Setter Property="Background" Value="{DynamicResource MacControlBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LazyCatSeparatorBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Window.mac TextBox.page-control">
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Background" Value="{DynamicResource MacControlBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource LazyCatSeparatorBrush}" />
+  </Style>
+</Styles>

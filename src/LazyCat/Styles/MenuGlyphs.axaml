@@ -1,0 +1,32 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="MenuItem:not(:disabled) /template/ Path#PART_ChevronPath, MenuItem:disabled /template/ Path#PART_ChevronPath">
+    <Setter Property="Data" Value="M 0,0 L 4,4 L 0,8" />
+    <Setter Property="Width" Value="4" /><Setter Property="Height" Value="8" />
+    <Setter Property="Fill" Value="{x:Null}" />
+    <Setter Property="Stroke" Value="{DynamicResource MenuFlyoutSubItemChevron}" />
+    <Setter Property="StrokeThickness" Value="1.5" />
+    <Setter Property="StrokeLineCap" Value="Round" /><Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+  <Style Selector="MenuItem:selected /template/ Path#PART_ChevronPath, MenuItem:pressed /template/ Path#PART_ChevronPath, MenuItem:open /template/ Path#PART_ChevronPath, MenuItem:disabled /template/ Path#PART_ChevronPath">
+    <Setter Property="Fill" Value="{x:Null}" />
+  </Style>
+  <Style Selector="MenuItem:selected /template/ Path#PART_ChevronPath">
+    <Setter Property="Stroke" Value="{DynamicResource MenuFlyoutSubItemChevronPointerOver}" />
+  </Style>
+  <Style Selector="MenuItem:open /template/ Path#PART_ChevronPath">
+    <Setter Property="Stroke" Value="{DynamicResource MenuFlyoutSubItemChevronSubMenuOpened}" />
+  </Style>
+  <Style Selector="MenuItem:pressed /template/ Path#PART_ChevronPath">
+    <Setter Property="Stroke" Value="{DynamicResource MenuFlyoutSubItemChevronPressed}" />
+  </Style>
+  <Style Selector="MenuItem:disabled /template/ Path#PART_ChevronPath">
+    <Setter Property="Stroke" Value="{DynamicResource MenuFlyoutSubItemChevronDisabled}" />
+  </Style>
+  <Style Selector="MenuItem:checked:toggle /template/ ContentControl#PART_ToggleIconPresenter, MenuItem:checked:radio /template/ ContentControl#PART_ToggleIconPresenter">
+    <Setter Property="Content">
+      <Template>
+        <Path Name="UnifiedMenuCheck" Width="12" Height="8" Stretch="Uniform" Data="M 0,4 L 4,8 L 12,0" Stroke="{Binding $parent[MenuItem].Foreground}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Template>
+    </Setter>
+  </Style>
+</Styles>

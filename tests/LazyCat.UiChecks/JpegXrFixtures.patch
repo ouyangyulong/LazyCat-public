@@ -1,0 +1,33 @@
+--- a/jxrtestlib/JXRTestTif.c
++++ b/jxrtestlib/JXRTestTif.c
+@@ -608,6 +608,10 @@
+             }
+             break;
+ 
++        case TIF_tagInkSet:
++            FailIf(1 != uValue0, WMP_errUnsupportedFormat);
++            break;
++
+         case TIF_tagExtraSamples:
+             FailIf(0 != uValue0 && 1 != uValue0 && 2 != uValue0, WMP_errUnsupportedFormat);
+             pID->EXT.TIF.uExtraSamples = uValue0;
+@@ -816,7 +820,7 @@
+ 
+     PI.grBit = pID->EXT.TIF.uExtraSamples == 1 || pID->EXT.TIF.uExtraSamples == 2 ||
+         /* Workaround for some images without correct info about alpha channel */
+-        (pID->EXT.TIF.uExtraSamples == 0 &&  pID->EXT.TIF.uSamplePerPixel > 3) ? PK_pixfmtHasAlpha : 0x0;
++        (pID->EXT.TIF.uExtraSamples == 0 && pID->EXT.TIF.uInterpretation != PK_PI_CMYK && pID->EXT.TIF.uSamplePerPixel > 3) ? PK_pixfmtHasAlpha : 0x0;
+     PI.grBit |= pID->EXT.TIF.uExtraSamples == 1 ? PK_pixfmtPreMul : 0x0;
+ 
+     pID->fResX = (3 == pID->EXT.TIF.uResolutionUnit ? (Float)(pID->EXT.TIF.fResX * 2.54) : pID->EXT.TIF.fResX);//cm -> inch
+--- a/jxrencoderdecoder/JxrEncApp.c
++++ b/jxrencoderdecoder/JxrEncApp.c
+@@ -643,7 +643,7 @@
+         if ((PI.grBit & PK_pixfmtHasAlpha) && args.wmiSCP.uAlphaMode == 0)
+             args.wmiSCP.uAlphaMode = 2; // with Alpha and no default, set default as Planar
+ 
+-        FailIf(PI.uSamplePerPixel > 1 && PI.uBitsPerSample > 8 && args.wmiSCP.cfColorFormat != YUV_444,
++        FailIf(PI.uSamplePerPixel > 1 && PI.uBitsPerSample > 8 && args.wmiSCP.cfColorFormat != YUV_444 && args.wmiSCP.cfColorFormat != CMYK,
+             WMP_errInvalidArgument);
+ 
+         //================================

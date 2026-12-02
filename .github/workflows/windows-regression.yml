@@ -1,0 +1,104 @@
+name: Windows regression
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/windows-regression.yml"
+      - "src/**"
+      - "tests/**"
+      - "scripts/**"
+      - "*.sln"
+      - "NuGet.Config"
+      - "*.ps1"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      DOTNET_NOLOGO: 1
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build application and checks
+        id: build
+        shell: pwsh
+        run: |
+          dotnet build LazyCat.sln -c Release -warnaserror
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($name in 'Core', 'Instance', 'Ui', 'EpubNative') {
+            $project = "tests/LazyCat.${name}Checks/LazyCat.${name}Checks.csproj"
+            dotnet build $project -c Release -warnaserror
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+
+      - name: Run core and single-instance checks
+        if: steps.build.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          foreach ($name in 'Core', 'Instance', 'EpubNative') {
+            $test = "tests/LazyCat.${name}Checks/bin/Release/net10.0/LazyCat.${name}Checks.dll"
+            dotnet $test
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+
+      - name: Run full desktop regression
+        if: steps.build.outcome == 'success' && !cancelled()
+        timeout-minutes: 15
+        shell: pwsh
+        run: dotnet tests/LazyCat.UiChecks/bin/Release/net10.0/LazyCat.UiChecks.dll
+
+      - name: Run bookmark and settings checks
+        if: steps.build.outcome == 'success' && !cancelled()
+        timeout-minutes: 7
+        shell: pwsh
+        run: |
+          $test = 'tests/LazyCat.UiChecks/bin/Release/net10.0/LazyCat.UiChecks.dll'
+          foreach ($check in 'bookmark-manager', 'other-bookmark-associations', 'bookmark-focus-native', 'settings-focus-check') {
+            dotnet $test "--$check" (Join-Path $env:RUNNER_TEMP "book-$check")
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+
+      - name: Run WebView2 desktop checks
+        if: steps.build.outcome == 'success' && !cancelled()
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $test = 'tests/LazyCat.EpubNativeChecks/bin/Release/net10.0/LazyCat.EpubNativeChecks.dll'
+          foreach ($check in 'compatibility', 'windows-snapshot', 'vertical') {
+            dotnet $test --desktop "--$check"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+
+      - name: Verify Windows publish files and bundled MOBI worker
+        if: steps.build.outcome == 'success' && !cancelled()
+        shell: pwsh
+        run: |
+          $publish = Join-Path $env:RUNNER_TEMP 'lazycat-publish'
+          dotnet publish src/LazyCat/LazyCat.csproj -c Release -r win-x64 --self-contained true -o $publish -warnaserror
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($relative in 'LazyCat.exe', 'pdfium.dll', 'runtimes/win-x64/native/UnRAR64.dll', 'runtimes/win-x64/native/mobitool.exe') {
+            if (!(Test-Path (Join-Path $publish $relative) -PathType Leaf)) { throw "Missing publish file: $relative" }
+          }
+          $version = (Get-Item (Join-Path $publish 'LazyCat.exe')).VersionInfo
+          if ($version.ProductName -ne '慵懒的猫' -or $version.FileDescription -ne '慵懒的猫') {
+            throw "Incorrect product metadata: $($version.ProductName) / $($version.FileDescription)"
+          }
+          $sample = 'libmobi-0.12/tests/samples/sample-unicode-uncompressed.mobi'
+          tar.exe -xzf src/LazyCat/ThirdParty/LibMobi/libmobi-0.12.tar.gz -C $env:RUNNER_TEMP $sample
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $output = New-Item -Path (Join-Path $env:RUNNER_TEMP 'lazycat-mobi-output') -ItemType Directory
+          & (Join-Path $publish 'runtimes/win-x64/native/mobitool.exe') -e -o $output.FullName (Join-Path $env:RUNNER_TEMP $sample)
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (!(Get-ChildItem $output.FullName -Filter '*.epub')) { throw 'MOBI worker did not reconstruct the sample publication.' }

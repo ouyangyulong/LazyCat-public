@@ -1,0 +1,21 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="ListBox.selection-list ListBoxItem">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="CornerRadius" Value="5" />
+  </Style>
+  <Style Selector="ListBox.selection-list ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LazyCatSelectionInactiveBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+  </Style>
+  <Style Selector="Window.selection-window-active ListBox.selection-list:focus-within ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource LazyCatSelectionActiveBrush}" />
+  </Style>
+  <Style Selector="TreeView.selection-list TreeViewItem">
+    <Setter Property="CornerRadius" Value="5" />
+  </Style>
+  <Style Selector="TreeView.selection-list TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{DynamicResource LazyCatSelectionInactiveBrush}" />
+  </Style>
+  <Style Selector="Window.selection-window-active TreeView.selection-list:focus-within TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+    <Setter Property="Background" Value="{DynamicResource LazyCatSelectionActiveBrush}" />
+  </Style>
+</Styles>

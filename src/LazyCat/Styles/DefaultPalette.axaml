@@ -1,0 +1,64 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="LazyCatToolbarBrush">#F3F3F5</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatStatusBrush">#F5F5F7</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatSidebarBrush">#F3F3F5</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatInspectorBrush">#F8F8FA</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatFloatingNoticeBrush">#E6222429</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatFloatingNoticeTextBrush">#FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatFloatingNoticeTrackBrush">#605B5E67</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatHeaderBrush">#E9EBEF</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatTextBrush">#202126</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatBreadcrumbHoverBrush">#000000</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatSecondaryTextBrush">#60636B</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatSeparatorBrush">#CCD0D6</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatSplitterBrush">#C5C7CD</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatFolderGlyphBrush">#5F8FAB</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatFolderPlaceholderBrush">#F4CD62</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatReaderBrush">#E7E8EA</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatReaderTextBrush">#282B30</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatReaderSecondaryTextBrush">#505662</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatBlankPageBrush">#FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatErrorBrush">#AC1D2B</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatErrorSurfaceBrush">#FBE9EC</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatHoldBrush">#B32578D4</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatSelectionBrush">#D8E5F4</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatSelectionActiveBrush">#C3DCF5</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatSelectionInactiveBrush">#DFE2E7</SolidColorBrush>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="LazyCatToolbarBrush">#29292D</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatStatusBrush">#252529</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatSidebarBrush">#29292D</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatInspectorBrush">#2C2C30</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatFloatingNoticeBrush">#E6F1F2F5</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatFloatingNoticeTextBrush">#202126</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatFloatingNoticeTrackBrush">#6094969D</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatHeaderBrush">#303036</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatTextBrush">#F5F5F7</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatBreadcrumbHoverBrush">#FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatSecondaryTextBrush">#BEC0C8</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatSeparatorBrush">#505057</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatSplitterBrush">#484950</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatFolderGlyphBrush">#83AFCC</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatFolderPlaceholderBrush">#F4CD62</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatReaderBrush">#303238</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatReaderTextBrush">#F5F5F5</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatReaderSecondaryTextBrush">#E0E4EA</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatBlankPageBrush">#202124</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatErrorBrush">#FFB4BE</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatErrorSurfaceBrush">#522831</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatHoldBrush">#CC65B5FF</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatSelectionBrush">#354B68</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatSelectionActiveBrush">#345C83</SolidColorBrush>
+      <SolidColorBrush x:Key="LazyCatSelectionInactiveBrush">#3F4148</SolidColorBrush>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+  <SolidColorBrush x:Key="LazyCatTileSelectionBrush">#35638B</SolidColorBrush>
+  <SolidColorBrush x:Key="LazyCatTileLabelSelectionBrush">#164A78</SolidColorBrush>
+  <SolidColorBrush x:Key="LazyCatTileSelectionInactiveBrush">#454D58</SolidColorBrush>
+  <SolidColorBrush x:Key="LazyCatSelectionFocusBrush">#B9DDFF</SolidColorBrush>
+  <x:Boolean x:Key="LazyCatShowTreeIcons">True</x:Boolean>
+  <Thickness x:Key="LazyCatInspectorBorderThickness">0,1,0,0</Thickness>
+</ResourceDictionary>

@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="using:LazyCat.Services" x:Class="LazyCat.Controls.FilePropertiesPanel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="PropertyRowTemplate">
+      <Grid ColumnDefinitions="86,*" Margin="0,3">
+        <TextBlock Text="{Binding Label}" FontSize="12" Foreground="{DynamicResource LazyCatSecondaryTextBrush}" TextWrapping="Wrap" Margin="0,0,8,0" />
+        <SelectableTextBlock Grid.Column="1" Text="{Binding Value, Converter={x:Static services:GlyphSafeText.Converter}}" FontSize="12" Foreground="{DynamicResource LazyCatTextBrush}" TextWrapping="Wrap" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Button.exif-details">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="4,2" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+    </Style>
+    <Style Selector="Button.exif-details /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+  </UserControl.Styles>
+  <Border BorderThickness="0" Background="{DynamicResource LazyCatSidebarBrush}">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="8,8,8,10" Spacing="6">
+          <Grid x:Name="ReadingConstraintNotice" IsVisible="False" ColumnDefinitions="18,*" ColumnSpacing="6">
+            <Grid Width="16" Height="16" VerticalAlignment="Top">
+              <Path Data="M8,1 L15,14 H1 Z" Stroke="#D49524" StrokeThickness="1.3" />
+              <TextBlock Text="!" FontSize="{DynamicResource LazyCatSmallUiFontSize}" FontWeight="Bold" Foreground="#D49524" HorizontalAlignment="Center" Margin="0,1,0,0" />
+            </Grid>
+            <TextBlock x:Name="ReadingConstraintText" Grid.Column="1" FontSize="12" Foreground="{DynamicResource LazyCatTextBrush}" TextWrapping="Wrap" />
+          </Grid>
+          <TextBlock x:Name="LeftPageHeading" IsVisible="False" Text="左页" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource LazyCatTextBrush}" />
+          <TextBlock x:Name="PropertyHint" Text="选择文件以查看属性" FontSize="12" Foreground="{DynamicResource LazyCatSecondaryTextBrush}" TextWrapping="Wrap" />
+          <ItemsControl x:Name="PropertyRows" ItemTemplate="{StaticResource PropertyRowTemplate}" />
+          <Button x:Name="ExifButton" Classes="exif-details" Content="EXIF 明细" IsVisible="False" Click="ShowExif" />
+          <StackPanel x:Name="RightPageProperties" IsVisible="False" Spacing="6">
+            <Border Height="1" Background="{DynamicResource LazyCatSeparatorBrush}" Margin="0,4" />
+            <TextBlock Text="右页" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource LazyCatTextBrush}" />
+            <TextBlock x:Name="SecondPropertyHint" FontSize="12" Foreground="{DynamicResource LazyCatSecondaryTextBrush}" TextWrapping="Wrap" />
+            <ItemsControl x:Name="SecondPropertyRows" ItemTemplate="{StaticResource PropertyRowTemplate}" />
+            <Button x:Name="SecondExifButton" Classes="exif-details" Content="EXIF 明细" IsVisible="False" Click="ShowExif" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+  </Border>
+</UserControl>

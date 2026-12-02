@@ -1,0 +1,58 @@
+[
+  {
+    "path": "DocxReader.cs",
+    "sha256": "bd44f5b3d5f12ddd22a7295e7bf7dc18481dc9791e302ef1b273b8880da0ac77"
+  },
+  {
+    "path": "DocxToPdfConverter.cs",
+    "sha256": "748f7bc4feaf1951fbd7f3754de552892d60d29318b9bc42397c0f9ef2039b8b"
+  },
+  {
+    "path": "ExcelReader.cs",
+    "sha256": "32712acc5c250a2d1d3f0ffd9076a3a431dc4f14ffa39fef4e65ce7085b5f4ff"
+  },
+  {
+    "path": "ExcelToPdfConverter.cs",
+    "sha256": "3c083230ef8b1faf8d55aef6812fd989ad1af2d6f606293e5a9ad805585a7646"
+  },
+  {
+    "path": "MiniPdf.cs",
+    "sha256": "cf5c2c5ff4b30bbbcf15843d327c83669b69fc6a05b7ed2b710515d9ba23f137"
+  },
+  {
+    "path": "PdfColor.cs",
+    "sha256": "07bf9986dbd752f1e48c02a5c8d4e8e6b6b22639f0a7ee8a0d4d22d3aa52b614"
+  },
+  {
+    "path": "PdfDocument.cs",
+    "sha256": "9a74af4196774ac01b4d3591fb8a3aedef95b230a4da508c1e2c347f45fe95e7"
+  },
+  {
+    "path": "PdfPage.cs",
+    "sha256": "cc66912901e83c01c1a70cea0e43a55a93295a0cfd582c9bf57050e2e21fbd94"
+  },
+  {
+    "path": "PdfTextBlock.cs",
+    "sha256": "b0b59fec20eb7a8ad7d02921556fd7aa64a10bc99a3f8ba198d2dc8b76ca4fe3"
+  },
+  {
+    "path": "PdfWriter.cs",
+    "sha256": "9ef7c022e8de1dcac018f99e4b30e43efd1d65345aef1d5321b8ffff2e486cd5"
+  },
+  {
+    "path": "PptxReader.cs",
+    "sha256": "a02bc95c221a4e657bb9e54647a0350bcde06d405f9d447bc34d69884fcde268"
+  },
+  {
+    "path": "PptxToPdfConverter.cs",
+    "sha256": "7ece70ba474a602e35bf6e79fa146e78b185fea8c3a6bf9cc4a3f3191e82b5aa"
+  },
+  {
+    "path": "Compat/NetFxPolyfills.cs",
+    "sha256": "bfe4d21c420a3beed5a55279a1ab23ea64f2da5b9b104f756a428ee7fdfc87d6"
+  },
+  {
+    "path": "Compat/PlatformCompat.cs",
+    "sha256": "636e9bf762dc377568b7be2f50552909777f7babb2d05299f88798624142d2ec"
+  }
+]

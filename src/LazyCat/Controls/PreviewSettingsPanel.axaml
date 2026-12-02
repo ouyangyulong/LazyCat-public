@@ -1,0 +1,162 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:core="using:LazyCat.Core"
+             x:Class="LazyCat.Controls.PreviewSettingsPanel" Background="{DynamicResource LazyCatSidebarBrush}" FontSize="15" Foreground="{DynamicResource LazyCatTextBrush}">
+  <UserControl.Styles>
+    <Style Selector="TextBlock"><Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" /><Setter Property="FontSize" Value="15" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <Style Selector="NumericUpDown"><Setter Property="FontSize" Value="15" /><Setter Property="Height" Value="40" /><Setter Property="ShowButtonSpinner" Value="False" /><Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="8" /><Setter Property="TextAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Center" /><Setter Property="Padding" Value="8,0" /><Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" /><Setter Property="Background" Value="{DynamicResource LazyCatInspectorBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource LazyCatSeparatorBrush}" /></Style>
+    <Style Selector="Button"><Setter Property="FontSize" Value="15" /><Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" /><Setter Property="Background" Value="{DynamicResource LazyCatInspectorBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource LazyCatSeparatorBrush}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="8" /><Setter Property="MinHeight" Value="40" /></Style>
+    <Style Selector="TextBlock.range-hint">
+      <Setter Property="FontSize" Value="13" /><Setter Property="Foreground" Value="{DynamicResource LazyCatSecondaryTextBrush}" />
+    </Style>
+    <Style Selector="ComboBox.settings-combo">
+      <Setter Property="Height" Value="40" /><Setter Property="MinHeight" Value="40" />
+      <Setter Property="Padding" Value="8,0" /><Setter Property="CornerRadius" Value="8" /><Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{DynamicResource LazyCatInspectorBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource LazyCatSeparatorBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" /><Setter Property="FontSize" Value="15" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <StyleInclude Source="avares://LazyCat/Styles/IndexTabs.axaml" />
+    <Style Selector="Button.settings-tab">
+      <Setter Property="Width" Value="135" /><Setter Property="Height" Value="52" />
+      <Setter Property="Padding" Value="0,0,24,0" /><Setter Property="HorizontalContentAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Popup"><Setter Property="ShouldUseOverlayLayer" Value="True" /></Style>
+    <Style Selector="RadioButton.page-choice">
+      <Setter Property="FontSize" Value="15" /><Setter Property="MinHeight" Value="40" />
+      <Setter Property="Padding" Value="2,3" /><Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="ChoiceSurface" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="4">
+            <Grid ColumnDefinitions="16,*" ColumnSpacing="6" VerticalAlignment="Center">
+              <Border x:Name="ChoiceMark" Width="16" Height="16" CornerRadius="4"
+                      BorderThickness="1" BorderBrush="{DynamicResource LazyCatSeparatorBrush}" VerticalAlignment="Center">
+                <Path Data="M 2,5 L 4,7 L 8,2" Stroke="White" StrokeThickness="1.7"
+                      StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      IsVisible="{TemplateBinding IsChecked}" />
+              </Border>
+              <ContentPresenter Grid.Column="1" Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" VerticalContentAlignment="Center" />
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.page-choice:checked /template/ Border#ChoiceMark">
+      <Setter Property="Background" Value="#007AFF" /><Setter Property="BorderBrush" Value="#007AFF" />
+    </Style>
+    <Style Selector="RadioButton.page-choice:pointerover /template/ Border#ChoiceSurface">
+      <Setter Property="Background" Value="{DynamicResource LazyCatSelectionBrush}" />
+    </Style>
+    <Style Selector="RadioButton.page-choice:focus-visible /template/ Border#ChoiceSurface">
+      <Setter Property="Background" Value="{DynamicResource LazyCatSelectionBrush}" />
+    </Style>
+    <Style Selector="RadioButton.page-choice:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
+  </UserControl.Styles>
+  <Grid x:Name="PreviewSettingsLayout" Margin="12,24,24,24" ColumnDefinitions="135,1,24,*" RowDefinitions="Auto,Auto">
+    <StackPanel x:Name="SettingsNavigation" VerticalAlignment="Top" />
+    <Grid x:Name="PreviewSettingsDivider" Grid.Column="1" Grid.RowSpan="2" RowDefinitions="Auto,Auto,*" IsHitTestVisible="False">
+      <Border x:Name="SettingsDividerTop" Grid.Row="0" Height="0" Background="{DynamicResource LazyCatSeparatorBrush}" />
+      <Border x:Name="SettingsDividerGap" Grid.Row="1" Height="52" />
+      <Border Grid.Row="2" Background="{DynamicResource LazyCatSeparatorBrush}" />
+    </Grid>
+    <StackPanel x:Name="PreviewSettingsOptions" Grid.Column="3">
+      <Grid ColumnDefinitions="84,*">
+        <TextBlock Text="宽度" />
+        <Grid Grid.Column="1" ColumnDefinitions="100,*" ColumnSpacing="12">
+          <NumericUpDown x:Name="PreviewWidthChoice" Increment="1" FormatString="0" Value="190" AutomationProperties.Name="缩略图宽度" />
+          <TextBlock x:Name="PreviewWidthRange" Grid.Column="1" Classes="range-hint" />
+        </Grid>
+      </Grid>
+      <Grid ColumnDefinitions="84,*">
+        <TextBlock Text="高度" />
+        <Grid Grid.Column="1" ColumnDefinitions="100,*" ColumnSpacing="12">
+          <NumericUpDown x:Name="PreviewHeightChoice" Increment="1" FormatString="0" Value="190" AutomationProperties.Name="缩略图高度" />
+          <TextBlock x:Name="PreviewHeightRange" Grid.Column="1" Classes="range-hint" />
+        </Grid>
+      </Grid>
+      <Grid ColumnDefinitions="84,*">
+        <TextBlock Text="加载并发" VerticalAlignment="Top" />
+        <UniformGrid x:Name="PreviewLoadChoices" Grid.Column="1" Columns="2">
+          <RadioButton x:Name="PreviewLoads2" Classes="page-choice" GroupName="PreviewLoads" Content="2 个" Tag="2" AutomationProperties.Name="加载并发 2 个" />
+          <RadioButton x:Name="PreviewLoads4" Classes="page-choice" GroupName="PreviewLoads" Content="4 个" Tag="4" IsChecked="True" AutomationProperties.Name="加载并发 4 个" />
+          <RadioButton x:Name="PreviewLoads6" Classes="page-choice" GroupName="PreviewLoads" Content="6 个" Tag="6" AutomationProperties.Name="加载并发 6 个" />
+          <RadioButton x:Name="PreviewLoads8" Classes="page-choice" GroupName="PreviewLoads" Content="8 个" Tag="8" AutomationProperties.Name="加载并发 8 个" />
+        </UniformGrid>
+      </Grid>
+      <Grid ColumnDefinitions="84,*">
+        <TextBlock Text="最大缓存" VerticalAlignment="Top" />
+        <UniformGrid x:Name="PreviewCapacityChoices" Grid.Column="1" Columns="2">
+          <RadioButton x:Name="PreviewCapacity256" Classes="page-choice" GroupName="PreviewCapacity" Content="256 MB" Tag="256" AutomationProperties.Name="缓存上限 256 MB" />
+          <RadioButton x:Name="PreviewCapacity512" Classes="page-choice" GroupName="PreviewCapacity" Content="512 MB" Tag="512" AutomationProperties.Name="缓存上限 512 MB" />
+          <RadioButton x:Name="PreviewCapacity1024" Classes="page-choice" GroupName="PreviewCapacity" Content="1024 MB" Tag="1024" IsChecked="True" AutomationProperties.Name="缓存上限 1024 MB" />
+          <RadioButton x:Name="PreviewCapacity2048" Classes="page-choice" GroupName="PreviewCapacity" Content="2048 MB" Tag="2048" AutomationProperties.Name="缓存上限 2048 MB" />
+        </UniformGrid>
+      </Grid>
+      <Grid ColumnDefinitions="84,*">
+        <TextBlock Text="缓存位置" />
+        <Button x:Name="PreviewCacheLocationChoice" Grid.Column="1" Height="40" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                Padding="12,0" VerticalContentAlignment="Center" AutomationProperties.Name="打开缓存文件夹">
+          <TextBlock x:Name="PreviewCacheLocationText" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+        </Button>
+      </Grid>
+      <StackPanel x:Name="PreviewCacheActions" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+        <Button x:Name="ChangePreviewCacheLocationButton" Content="变更缓存位置" Width="108" Height="40" Padding="8,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+        <Button x:Name="ClearPreviewCacheButton" Content="清除缓存" Width="80" Height="40" Padding="8,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+      </StackPanel>
+    </StackPanel>
+    <StackPanel x:Name="TypographyOptions" Grid.Column="3" IsVisible="False">
+      <Grid x:Name="TextEncodingRow" ColumnDefinitions="84,*">
+        <TextBlock Text="TXT 编码" />
+        <ComboBox x:Name="TextEncodingChoice" Grid.Column="1" Classes="settings-combo" MaxDropDownHeight="250" AutomationProperties.Name="TXT 编码">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="core:TextEncodingChoice"><TextBlock Text="{Binding Label}" TextAlignment="Center" /></DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </Grid>
+      <ContentControl x:Name="TypographyHost" HorizontalContentAlignment="Stretch" />
+    </StackPanel>
+    <StackPanel x:Name="PageSettingsOptions" Grid.Column="3" IsVisible="False">
+      <Grid ColumnDefinitions="84,*">
+        <TextBlock Text="页码" />
+        <UniformGrid x:Name="PageSettingsNumbering" Grid.Column="1" Columns="2">
+          <RadioButton x:Name="SequentialNumberingChoice" Classes="page-choice" GroupName="PageNumbering" Content="连续编号" />
+          <RadioButton x:Name="SourceNumberingChoice" Classes="page-choice" GroupName="PageNumbering" Content="跟随原书" />
+        </UniformGrid>
+      </Grid>
+      <Grid ColumnDefinitions="84,*">
+        <TextBlock Text="文字版式" />
+        <UniformGrid x:Name="PageSettingsWriting" Grid.Column="1" Columns="2">
+          <RadioButton x:Name="HorizontalWritingChoice" Classes="page-choice" GroupName="PageWriting" Content="横排" />
+          <RadioButton x:Name="VerticalWritingChoice" Classes="page-choice" GroupName="PageWriting" Content="竖排" />
+        </UniformGrid>
+      </Grid>
+      <Grid ColumnDefinitions="84,*">
+        <TextBlock Text="阅读方式" />
+        <UniformGrid x:Name="PageSettingsReadingMode" Grid.Column="1" Columns="2">
+          <RadioButton x:Name="PaginatedChoice" Classes="page-choice" GroupName="ReadingMode" Content="分页" />
+          <RadioButton x:Name="UnpaginatedChoice" Classes="page-choice" GroupName="ReadingMode" Content="不分页" />
+        </UniformGrid>
+      </Grid>
+      <Grid ColumnDefinitions="84,*">
+        <TextBlock Text="翻页方向" />
+        <UniformGrid x:Name="PageSettingsDirection" Grid.Column="1" Columns="2">
+          <RadioButton x:Name="LeftTurnChoice" Classes="page-choice" GroupName="PageDirection" Content="向左翻页" />
+          <RadioButton x:Name="RightTurnChoice" Classes="page-choice" GroupName="PageDirection" Content="向右翻页" />
+        </UniformGrid>
+      </Grid>
+      <Grid ColumnDefinitions="84,*">
+        <TextBlock Text="翻页效果" VerticalAlignment="Top" />
+        <UniformGrid x:Name="PageSettingsEffect" Grid.Column="1" Columns="2">
+          <RadioButton x:Name="PaperTurnChoice" Classes="page-choice" GroupName="PageEffect" Content="纸张翻页" />
+          <RadioButton x:Name="DirectTurnChoice" Classes="page-choice" GroupName="PageEffect" Content="直接切换" />
+          <RadioButton x:Name="ScrollTurnChoice" Classes="page-choice" GroupName="PageEffect" Content="垂直滚动" />
+          <RadioButton x:Name="HorizontalTurnChoice" Classes="page-choice" GroupName="PageEffect" Content="水平滚动" />
+        </UniformGrid>
+      </Grid>
+      <Button x:Name="ResetPageSettings" Content="恢复默认" HorizontalAlignment="Right" Padding="12,0"
+              HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+    </StackPanel>
+    <TextBlock x:Name="PreviewSettingsNotice" Grid.Column="3" Grid.Row="1" IsVisible="False" TextWrapping="Wrap" Margin="0,10,0,0" />
+  </Grid>
+</UserControl>

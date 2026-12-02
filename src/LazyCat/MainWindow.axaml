@@ -1,0 +1,562 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="using:LazyCat.Core" xmlns:local="using:LazyCat" xmlns:controls="using:LazyCat.Controls" xmlns:converters="using:Avalonia.Data.Converters" x:Class="LazyCat.MainWindow"
+        Classes.selection-window-active="{Binding $self.IsActive}"
+        Title="{x:Static local:ProductIdentity.Name}" Width="1100" Height="800" MinWidth="{x:Static core:WindowLayoutMetrics.MinimumContentWidth}" MinHeight="{x:Static core:WindowLayoutMetrics.MinimumContentHeight}">
+  <Window.Resources>
+    <StreamGeometry x:Key="LazyCatBookmarkGeometry">M 0,0 L 12,0 L 12,18 L 6,13 L 0,18 Z</StreamGeometry>
+    <ControlTheme x:Key="FolderTreeExpander" TargetType="ToggleButton">
+      <Setter Property="Width" Value="36" />
+      <Setter Property="MinHeight" Value="{DynamicResource TreeViewItemMinHeight}" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent">
+            <Path x:Name="ChevronPath" Width="4" Height="8" Stretch="Uniform"
+                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Data="M 0,0 L 4,4 L 0,8" Stroke="{DynamicResource TreeViewItemForeground}"
+                  StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:checked /template/ Path#ChevronPath">
+        <Setter Property="Data" Value="M 0,0 L 4,4 L 8,0" />
+        <Setter Property="Width" Value="8" />
+        <Setter Property="Height" Value="4" />
+      </Style>
+    </ControlTheme>
+  </Window.Resources>
+  <Window.Styles>
+    <Style Selector="Button.navigation">
+      <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+    </Style>
+    <Style Selector="Button:disabled">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="Button.sidebar-entry">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Width" Value="44" /><Setter Property="Height" Value="62" />
+      <Setter Property="MinWidth" Value="0" /><Setter Property="MinHeight" Value="0" />
+      <Setter Property="Margin" Value="3,2" /><Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+      <Setter Property="BorderThickness" Value="0" /><Setter Property="CornerRadius" Value="6" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Template"><ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+          <ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+        </Border>
+      </ControlTemplate></Setter>
+    </Style>
+    <Style Selector="Button.sidebar-entry:pointerover">
+      <Setter Property="Background" Value="{DynamicResource LazyCatHeaderBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-entry.active">
+      <Setter Property="Background" Value="{DynamicResource LazyCatSelectionBrush}" />
+    </Style>
+    <Style Selector="Button.sidebar-entry:pressed">
+      <Setter Property="Background" Value="{DynamicResource LazyCatSelectionBrush}" />
+    </Style>
+    <StyleInclude Source="avares://LazyCat/Styles/IndexTabs.axaml" />
+    <Style Selector="ToggleButton.sidebar-pin">
+      <Setter Property="Width" Value="26" /><Setter Property="Height" Value="26" />
+      <Setter Property="MinWidth" Value="0" /><Setter Property="MinHeight" Value="0" /><Setter Property="Padding" Value="5" />
+      <Setter Property="Margin" Value="2" /><Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" /><Setter Property="CornerRadius" Value="4" />
+    </Style>
+    <Style Selector="ToggleButton.sidebar-pin">
+      <Setter Property="Template"><ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+          <ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+        </Border>
+      </ControlTemplate></Setter>
+    </Style>
+    <Style Selector="ToggleButton.sidebar-pin:pointerover"><Setter Property="Background" Value="{DynamicResource LazyCatHeaderBrush}" /></Style>
+    <!-- Match the existing toolbar paths: 18-unit outline glyphs, 1.5-unit rounded strokes. -->
+    <Style Selector="Path.sidebar-icon">
+      <Setter Property="HorizontalAlignment" Value="Center" /><Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Width" Value="18" /><Setter Property="Height" Value="18" />
+      <Setter Property="Stretch" Value="Uniform" /><Setter Property="Stroke" Value="{DynamicResource LazyCatTextBrush}" />
+      <Setter Property="StrokeThickness" Value="1.5" /><Setter Property="StrokeLineCap" Value="Round" /><Setter Property="StrokeJoin" Value="Round" />
+    </Style>
+    <Style Selector="MenuItem"><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="ListBox.folder-tree"><Setter Property="Padding" Value="0" /><Setter Property="BorderThickness" Value="0" /></Style>
+    <Style Selector="ListBox.folder-tree ListBoxItem"><Setter Property="FontSize" Value="13" /><Setter Property="Focusable" Value="False" /><Setter Property="Padding" Value="0" /><Setter Property="MinHeight" Value="{DynamicResource TreeViewItemMinHeight}" /><Setter Property="IsEnabled" Value="{Binding !IsPlaceholder}" /></Style>
+    <Style Selector="Button.navigation"><Setter Property="Width" Value="28" /><Setter Property="Height" Value="28" /><Setter Property="MinHeight" Value="0" /><Setter Property="Padding" Value="0" /><Setter Property="Margin" Value="0,0,6,0" /><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="HorizontalContentAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Center" /></Style>
+    <Style Selector="Button.page-control"><Setter Property="Height" Value="24" /><Setter Property="MinHeight" Value="24" /><Setter Property="Padding" Value="6,1" /><Setter Property="FontSize" Value="12" /></Style>
+    <Style Selector="TextBox.page-control"><Setter Property="Height" Value="24" /><Setter Property="MinHeight" Value="24" /><Setter Property="Padding" Value="4,1" /><Setter Property="FontSize" Value="12" /></Style>
+    <Style Selector="ToggleButton.sheet-tab">
+      <Setter Property="Height" Value="24" /><Setter Property="MinHeight" Value="24" /><Setter Property="MinWidth" Value="44" />
+      <Setter Property="FontSize" Value="12" /><Setter Property="Padding" Value="10,0" />
+      <Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0,0,1,0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LazyCatSeparatorBrush}" /><Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                              TextElement.Foreground="{TemplateBinding Foreground}" TextElement.FontWeight="{TemplateBinding FontWeight}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ToggleButton.sheet-tab:checked">
+      <Setter Property="Background" Value="{DynamicResource LazyCatInspectorBrush}" /><Setter Property="Foreground" Value="#008653" />
+      <Setter Property="FontWeight" Value="SemiBold" /><Setter Property="BorderBrush" Value="#008653" />
+      <Setter Property="BorderThickness" Value="0,0,0,2" />
+    </Style>
+    <Style Selector="TextBox.navigation"><Setter Property="Height" Value="28" /><Setter Property="MinHeight" Value="0" /><Setter Property="Padding" Value="6,3" /><Setter Property="FontSize" Value="13" /><Setter Property="VerticalContentAlignment" Value="Center" /></Style>
+    <Style Selector="Button.breadcrumb">
+      <Setter Property="MinHeight" Value="0" /><Setter Property="MinWidth" Value="0" />
+      <Setter Property="Height" Value="28" /><Setter Property="Padding" Value="6,0" />
+      <Setter Property="FontSize" Value="13" /><Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+      <Setter Property="BorderThickness" Value="0" /><Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.breadcrumb:disabled"><Setter Property="Opacity" Value="1" /><Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" /></Style>
+    <Style Selector="Button.breadcrumb:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+    </Style>
+    <Style Selector="Button.breadcrumb-segment:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="TextBlock.breadcrumb-highlight">
+      <Setter Property="Foreground" Value="{DynamicResource LazyCatBreadcrumbHoverBrush}" />
+    </Style>
+    <Style Selector="TextBlock.breadcrumb-arrow.breadcrumb-highlight">
+      <Setter Property="RenderTransform">
+        <ScaleTransform ScaleX="1.45" ScaleY="1.55" />
+      </Setter>
+    </Style>
+    <Style Selector="TextBlock.breadcrumb-placeholder"><Setter Property="Foreground" Value="{DynamicResource LazyCatSecondaryTextBrush}" /><Setter Property="TextTrimming" Value="CharacterEllipsis" /></Style>
+    <Style Selector="Button.reader-action">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+  </Window.Styles>
+  <DockPanel Background="{DynamicResource LazyCatToolbarBrush}">
+    <Menu x:Name="MainMenu" DockPanel.Dock="Top" Background="{DynamicResource LazyCatToolbarBrush}">
+      <MenuItem Header="文件(_F)">
+        <MenuItem x:Name="OpenFileMenu" Header="打开文件…" InputGesture="Ctrl+O" Click="OpenFileClick" />
+        <MenuItem x:Name="OpenFolderMenu" Header="打开文件夹…" InputGesture="Ctrl+D" Click="OpenFolderClick" />
+        <MenuItem x:Name="RecentFilesMenu" Header="最近浏览记录" />
+        <Separator/><MenuItem x:Name="ExitMenu" Header="退出" Click="ExitClick" />
+      </MenuItem>
+      <MenuItem Header="查看(_V)">
+        <MenuItem x:Name="TextFindMenu" Header="查找…" Click="TextFindClick" IsEnabled="False" IsVisible="False" />
+        <Separator x:Name="TextFindSeparator" IsVisible="False" />
+        <MenuItem x:Name="SortMenu" Header="排序方式" />
+        <MenuItem x:Name="GroupMenu" Header="分组" />
+        <MenuItem x:Name="ThumbnailSizeMenu" Header="缩略图大小" />
+        <Separator />
+        <MenuItem x:Name="FolderViewMenu" Header="预览视图" Click="FolderViewClick" />
+        <MenuItem x:Name="ReadingViewMenu" Header="阅读视图" Click="OpenSelectedClick" />
+        <MenuItem x:Name="PreviousPageMenu" Header="上一页" Click="PreviousClick" />
+        <MenuItem x:Name="NextPageMenu" Header="下一页" Click="NextClick" />
+        <MenuItem x:Name="AdjacentFoldersMenu" Header="相邻阅读目录">
+          <MenuItem x:Name="PreviousFolderMenu" Header="上一个阅读目录" Click="PreviousFolderClick" IsEnabled="False" />
+          <MenuItem x:Name="NextFolderMenu" Header="下一个阅读目录" Click="NextFolderClick" IsEnabled="False" />
+        </MenuItem>
+        <Separator />
+        <MenuItem x:Name="PageLayoutMenu" Header="页面布局：双页" IsEnabled="False" Click="PageLayoutClick" />
+        <MenuItem x:Name="ReadingDirectionMenu" Header="切换翻页方向" IsEnabled="False" Click="ReadingDirectionClick" />
+        <Separator />
+        <MenuItem x:Name="BookmarkManagerMenu" Header="书签管理" Click="BookmarkManagerClick" />
+        <Separator />
+        <MenuItem x:Name="RefreshMenu" Header="刷新" InputGesture="F5" Click="RefreshFolderClick" />
+        <MenuItem x:Name="FullscreenMenu" Header="全屏" InputGesture="F11" Click="FullscreenClick" />
+      </MenuItem>
+      <MenuItem Header="缩放(_S)">
+        <MenuItem x:Name="FitHeightMenu" Header="适合高度" Click="FitHeightClick" ToggleType="Radio" />
+        <MenuItem x:Name="FitWidthMenu" Header="适合宽度" Click="FitWidthClick" ToggleType="Radio" />
+        <MenuItem x:Name="FitMenu" Header="适合窗口" Click="FitClick" ToggleType="Radio" />
+        <MenuItem x:Name="ActualSizeMenu" Header="原始尺寸" Click="ActualSizeClick" ToggleType="Radio" />
+        <!-- 仅单页临时显示旋转，换页清除，不修改源文件。 -->
+        <Separator />
+        <MenuItem Header="旋转与翻转">
+          <MenuItem x:Name="RotateLeftMenu" Header="向左旋转" Click="RotateLeftClick" IsEnabled="False" /><MenuItem x:Name="RotateRightMenu" Header="向右旋转" Click="RotateRightClick" IsEnabled="False" />
+          <MenuItem x:Name="RotateHalfMenu" Header="旋转 180°" Click="RotateHalfClick" IsEnabled="False" />
+          <MenuItem x:Name="ResetRotationMenu" Header="还原" Click="ResetRotationClick" IsEnabled="False" />
+          <Separator />
+          <MenuItem x:Name="FlipHorizontalMenu" Header="水平翻转" Click="FlipHorizontalClick" IsEnabled="False" />
+          <MenuItem x:Name="FlipVerticalMenu" Header="垂直翻转" Click="FlipVerticalClick" IsEnabled="False" />
+        </MenuItem>
+      </MenuItem>
+      <MenuItem Header="帮助(_H)">
+        <MenuItem Header="赏赞" Click="AppreciationClick" />
+        <MenuItem Header="版本说明" Click="VersionClick" />
+      </MenuItem>
+    </Menu>
+    <Border x:Name="StatusBar" DockPanel.Dock="Bottom" Background="{DynamicResource LazyCatStatusBrush}" BorderBrush="{DynamicResource LazyCatSeparatorBrush}" BorderThickness="0,1,0,0" Padding="8,4">
+      <Grid ColumnDefinitions="220,*" ColumnSpacing="12" MinHeight="26">
+        <TextBlock x:Name="StatusText" IsVisible="False" FontSize="12" Foreground="{DynamicResource LazyCatSecondaryTextBrush}" Text="{x:Static local:ProductIdentity.ReadyStatus}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <TextBlock x:Name="LazyCatTurnNotice" IsVisible="False" IsHitTestVisible="False" Text="正在翻页…"
+                   FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource LazyCatTextBrush}"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Border x:Name="ReadingFooter" Grid.Column="1" Background="{DynamicResource LazyCatStatusBrush}" Padding="6,0,0,0" VerticalAlignment="Center" IsVisible="False">
+          <StackPanel Spacing="2">
+          <Grid ColumnDefinitions="*,Auto" MinHeight="26">
+          <ContentControl x:Name="SpreadsheetTabsHost" Grid.Column="0" IsVisible="False" VerticalAlignment="Center"
+                          HorizontalContentAlignment="Stretch" ClipToBounds="True" />
+          <StackPanel x:Name="PageNavigationControls" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <Button x:Name="FirstPageButton" Classes="page-control" Content="封面" Click="FirstClick" Margin="3,1" />
+            <TextBlock x:Name="PageNumberText" Text="0 / 0" MinWidth="120" TextAlignment="Center" FontSize="12" VerticalAlignment="Center" Margin="3,1" />
+            <Button x:Name="ReadingRetryButton" IsVisible="False" Classes="page-control" Padding="2,0" Click="ReadingRetryClick" AutomationProperties.Name="重新尝试读取页面"><controls:ReadingNavigationIndicator Label="" Status="Unavailable" Width="16" /></Button>
+            <TextBox x:Name="PageJumpInput" Classes="page-control" Width="44" MinWidth="0" Padding="2,0" TextAlignment="Center" VerticalContentAlignment="Center" Watermark="页码" KeyDown="PageJumpInputKeyDown" Margin="3,1" />
+            <Button x:Name="PageJumpButton" Classes="page-control" Content="跳转" Click="JumpPageClick" Margin="3,1" />
+            <Button x:Name="LastPageButton" Classes="page-control" Content="封底" Click="LastClick" Margin="3,1" />
+            <Button x:Name="AutoPlayButton" Classes="page-control" Width="26" Padding="4,2" Margin="3,1" Click="AutoPlayClick" AutomationProperties.Name="自动播放">
+              <Path x:Name="AutoPlayGlyph" Width="11" Height="14" Stretch="Uniform" Data="M1,0 L11,7 L1,14 Z" Stroke="{Binding Foreground, ElementName=AutoPlayButton}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Button>
+          </StackPanel>
+          <Grid Grid.Column="1" ColumnDefinitions="*,Auto" Width="84" Margin="6,1,0,1" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <TextBox x:Name="ZoomPercentInput" Classes="page-control" MinWidth="0" Padding="2,0" TextAlignment="Center" VerticalContentAlignment="Center" Text="100%" KeyDown="ZoomPercentKeyDown" LostFocus="ZoomPercentLostFocus" GotFocus="ZoomPercentGotFocus" AutomationProperties.Name="缩放倍率" />
+            <Button x:Name="ZoomPresetButton" Grid.Column="1" Classes="page-control" Width="20" Padding="0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="ZoomPresetsClick" AutomationProperties.Name="选择缩放倍率">
+              <Path Width="8" Height="4" Data="M 0,0 L 4,4 L 8,0" Stretch="Uniform" Stroke="{Binding Foreground, ElementName=ZoomPresetButton}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Button>
+          </Grid>
+          </Grid>
+            <TextBlock x:Name="PageJumpError" Foreground="{DynamicResource LazyCatErrorBrush}" HorizontalAlignment="Center" IsVisible="False" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+        <Grid x:Name="NavigationBar" DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,180" Margin="6,3" Background="{DynamicResource LazyCatToolbarBrush}">
+          <StackPanel x:Name="QuickActions" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="OpenFileButton" Classes="navigation" ToolTip.Tip="打开文件" AutomationProperties.Name="打开文件" Click="OpenFileClick">
+              <Path Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource LazyCatTextBrush}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                    Data="M 11,2 H 4 Q 2,2 2,4 V 16 Q 2,18 4,18 H 11 M 10,2 V 7 H 15 V 10 M 10,2 L 15,7 M 8,13 H 18 M 15,10 L 18,13 L 15,16" />
+            </Button>
+            <Button x:Name="RotateLeftButton" Classes="navigation" ToolTip.Tip="向左旋转 90°" AutomationProperties.Name="向左旋转 90°" Click="RotateLeftClick" IsEnabled="False">
+              <Path Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource LazyCatTextBrush}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                    Data="M 3,8 A 7,7 0 1 1 3,14 M 3,3 V 8 H 8" />
+            </Button>
+            <Button x:Name="RotateRightButton" Classes="navigation" ToolTip.Tip="向右旋转 90°" AutomationProperties.Name="向右旋转 90°" Click="RotateRightClick" IsEnabled="False">
+              <Path Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource LazyCatTextBrush}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                    Data="M 17,8 A 7,7 0 1 0 17,14 M 17,3 V 8 H 12" />
+            </Button>
+            <Button x:Name="PageLayoutButton" Classes="navigation" ToolTip.Tip="当前布局：单页" AutomationProperties.Name="当前布局：单页" Click="PageLayoutClick" IsEnabled="False">
+              <Grid Width="18" Height="18">
+                <Path x:Name="DoublePageIcon" IsVisible="False" Stretch="Uniform" Stroke="{DynamicResource LazyCatTextBrush}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                      Data="M 10,5 Q 9,2 6,2 H 3 Q 1,2 1,4 V 15 Q 1,17 3,17 H 6 Q 9,17 10,20 Q 11,17 14,17 H 17 Q 19,17 19,15 V 4 Q 19,2 17,2 H 14 Q 11,2 10,5 V 20" />
+                <Path x:Name="SinglePageIcon" Stretch="Uniform" Stroke="{DynamicResource LazyCatTextBrush}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round"
+                      Data="M 5,2 H 15 Q 17,2 17,4 V 18 Q 17,20 15,20 H 5 Q 3,20 3,18 V 4 Q 3,2 5,2 Z" />
+              </Grid>
+            </Button>
+          </StackPanel>
+          <Button x:Name="BackFolderButton" Classes="navigation" Grid.Column="1" ToolTip.Tip="后退" Click="BackFolderClick" />
+          <Button x:Name="ForwardFolderButton" Classes="navigation" Grid.Column="2" ToolTip.Tip="前进" Click="ForwardFolderClick" />
+          <Button x:Name="ParentFolderButton" Classes="navigation" Grid.Column="3" ToolTip.Tip="上一级" Click="ParentFolderClick" />
+          <Button x:Name="RefreshFolderButton" Classes="navigation" Grid.Column="4" AutomationProperties.Name="刷新" Click="RefreshFolderClick" />
+          <controls:BreadcrumbBar Grid.Column="5" x:Name="CurrentPath" />
+          <TextBox Grid.Column="6" x:Name="SearchInput" Classes="navigation" Watermark="打开文件夹后搜索" Margin="4,0,0,0">
+            <TextBox.InnerRightContent>
+              <Button x:Name="ClearSearchButton" Width="20" Height="20" MinWidth="0" MinHeight="0" Padding="0" Margin="0,0,2,0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource LazyCatSecondaryTextBrush}" Focusable="False" IsVisible="False" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="清空搜索" Click="ClearSearchClick">
+                <Path Width="8" Height="8" Stretch="Uniform" Data="M 0,0 L 8,8 M 8,0 L 0,8" Stroke="{Binding Foreground, ElementName=ClearSearchButton}" StrokeThickness="1.5" StrokeLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Button>
+            </TextBox.InnerRightContent>
+          </TextBox>
+          <PathIcon x:Name="MacSearchIcon" Grid.Column="6" IsVisible="False" IsHitTestVisible="False" Width="14" Height="14"
+                    HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0,0,0" Foreground="{DynamicResource LazyCatSecondaryTextBrush}"
+                    Data="F0 M6,1 A5,5 0 1 1 6,11 A5,5 0 1 1 6,1 Z M6,2.5 A3.5,3.5 0 1 0 6,9.5 A3.5,3.5 0 1 0 6,2.5 Z M9,10 L10,9 L15,14 L14,15 Z" />
+        </Grid>
+    <Border x:Name="NavigationSeparator" DockPanel.Dock="Top" Height="1" Background="{DynamicResource LazyCatSeparatorBrush}" />
+    <Grid x:Name="ContentGrid">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="352" MinWidth="352" />
+        <ColumnDefinition Width="5" />
+        <ColumnDefinition Width="*" MinWidth="{x:Static core:WindowLayoutMetrics.MinimumContentWidth}" />
+      </Grid.ColumnDefinitions>
+      <Grid x:Name="SidebarShell" Grid.Column="0" ColumnDefinitions="52,*" Background="{DynamicResource LazyCatSidebarBrush}">
+        <Border x:Name="SidebarRail" Grid.Column="0" Background="{DynamicResource LazyCatSidebarBrush}"
+                BorderThickness="0">
+          <ScrollViewer x:Name="SidebarIndexScroller" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+          <Grid RowDefinitions="*,Auto" MinHeight="{Binding #SidebarIndexScroller.Viewport.Height}">
+              <StackPanel x:Name="SidebarEntries" Grid.Row="0" Margin="0,4,0,0">
+                <Button x:Name="SidebarFilesButton" Classes="sidebar-entry index-tab" Click="SidebarSectionClick" AutomationProperties.Name="文件">
+                  <StackPanel Spacing="5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <Path Classes="sidebar-icon" Data="M 1,3 L 7,3 L 9,5 L 19,5 L 19,17 L 1,17 Z" />
+                  <TextBlock Text="文件" FontSize="{DynamicResource LazyCatSmallUiFontSize}" HorizontalAlignment="Center" TextAlignment="Center" />
+                </StackPanel>
+                </Button>
+                <Button x:Name="SidebarContentsButton" Classes="sidebar-entry index-tab" Click="SidebarSectionClick" AutomationProperties.Name="目录">
+                  <StackPanel Spacing="5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <Path Classes="sidebar-icon" Data="M 1,3 L 3,3 M 7,3 L 19,3 M 1,10 L 3,10 M 7,10 L 19,10 M 1,17 L 3,17 M 7,17 L 19,17" />
+                  <TextBlock Text="目录" FontSize="{DynamicResource LazyCatSmallUiFontSize}" HorizontalAlignment="Center" TextAlignment="Center" />
+                </StackPanel>
+                </Button>
+                <Button x:Name="SidebarBookmarksButton" Classes="sidebar-entry index-tab" Click="SidebarSectionClick" AutomationProperties.Name="书签">
+                  <StackPanel Spacing="5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <Path x:Name="SidebarBookmarkGlyph" Classes="sidebar-icon" Width="12" Height="18" Stretch="Fill" Fill="White" Data="{StaticResource LazyCatBookmarkGeometry}" />
+                  <TextBlock Text="书签" FontSize="{DynamicResource LazyCatSmallUiFontSize}" HorizontalAlignment="Center" TextAlignment="Center" />
+                </StackPanel>
+                </Button>
+              </StackPanel>
+            <StackPanel Grid.Row="1" Margin="0,4,0,4">
+              <Button x:Name="SidebarPropertiesButton" Classes="sidebar-entry" Click="TogglePropertiesClick" AutomationProperties.Name="属性">
+                <StackPanel Spacing="5" HorizontalAlignment="Center">
+                  <Path Classes="sidebar-icon" Data="M 19,10 A 9,9 0 1 1 1,10 A 9,9 0 1 1 19,10 M 10,5 V 11 M 10,14 V 15" />
+                  <TextBlock Text="属性" FontSize="{DynamicResource LazyCatSmallUiFontSize}" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="SidebarThemeButton" Classes="sidebar-entry" Click="ToggleThemeClick" AutomationProperties.Name="切换为暗色模式">
+                <StackPanel Spacing="5" HorizontalAlignment="Center">
+                  <Path Classes="sidebar-icon" x:Name="SidebarThemeGlyph"
+                        Data="M 16,12 A 8,8 0 0 1 8,2 A 8,8 0 1 0 16,12 Z" />
+                  <TextBlock x:Name="SidebarThemeLabel" Text="暗色" FontSize="{DynamicResource LazyCatSmallUiFontSize}" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="SidebarSettingsButton" Classes="sidebar-entry" Click="SidebarSettingsClick" AutomationProperties.Name="设置">
+                <StackPanel Spacing="5" HorizontalAlignment="Center">
+                  <Path Classes="sidebar-icon"
+                        Data="M 8,1 L 12,1 L 13,4 L 16,4 L 18,7 L 16,10 L 18,13 L 16,16 L 13,16 L 12,19 L 8,19 L 7,16 L 4,16 L 2,13 L 4,10 L 2,7 L 4,4 L 7,4 Z M 13,10 A 3,3 0 1 1 7,10 A 3,3 0 1 1 13,10" />
+                  <TextBlock Text="设置" FontSize="{DynamicResource LazyCatSmallUiFontSize}" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="SidebarExpandButton" Classes="sidebar-entry" Width="40" Height="20" Click="ToggleSidebarClick"
+                      Background="{DynamicResource LazyCatHeaderBrush}" BorderBrush="{DynamicResource LazyCatSeparatorBrush}" BorderThickness="0" CornerRadius="3" AutomationProperties.Name="收起侧边栏面板">
+                <Button.Template><ControlTemplate>
+                  <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                          BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+                    <ContentPresenter Content="{TemplateBinding Content}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+                  </Border>
+                </ControlTemplate></Button.Template>
+                <Path x:Name="SidebarExpandGlyph" Classes="sidebar-icon" Width="10" Height="10" Data="M 12,3 L 6,9 L 12,15 M 18,3 L 12,9 L 18,15" />
+              </Button>
+            </StackPanel>
+          </Grid>
+          </ScrollViewer>
+        </Border>
+        <Grid x:Name="SidebarRailDivider" Grid.Column="0" ZIndex="20" Width="1" HorizontalAlignment="Right" IsHitTestVisible="False" RowDefinitions="Auto,Auto,*">
+          <Border x:Name="SidebarLineTop" Grid.Row="0" Height="0" Background="{DynamicResource LazyCatSeparatorBrush}" />
+          <Border x:Name="SidebarLineGap" Grid.Row="1" Height="0" />
+          <Border Grid.Row="2" Background="{DynamicResource LazyCatSeparatorBrush}" />
+        </Grid>
+      <Grid x:Name="SidebarHost" Grid.Column="1" Background="{DynamicResource LazyCatSidebarBrush}">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" />
+          <RowDefinition Height="0" />
+          <RowDefinition Height="0" />
+        </Grid.RowDefinitions>
+        <DockPanel x:Name="Sidebar" Grid.Row="0" Background="{DynamicResource LazyCatSidebarBrush}">
+          <Border DockPanel.Dock="Top" Height="30" BorderBrush="Transparent" BorderThickness="0,0,0,1">
+            <DockPanel>
+              <ToggleButton x:Name="SidebarPinButton" DockPanel.Dock="Right" Classes="sidebar-pin" IsChecked="True" Click="SidebarPinClick" AutomationProperties.Name="固定侧栏">
+                <Path Classes="sidebar-icon" Data="M 6,2 H 14 M 7,2 V 8 L 4,12 V 13 H 16 V 12 L 13,8 V 2 M 10,13 V 19" />
+              </ToggleButton>
+              <TextBlock x:Name="SidebarPanelTitle" Text="侧栏" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource LazyCatSecondaryTextBrush}" FontSize="12" />
+            </DockPanel>
+          </Border>
+
+          <TabControl x:Name="SidebarTabs" SelectedIndex="0" Padding="0" Background="Transparent">
+            <TabControl.Template><ControlTemplate>
+              <Grid>
+                <!-- TabControl needs its item containers to initialize and retain SelectedContent.
+                     The visible navigation entries live in the permanent rail. -->
+                <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"
+                                Width="0" Height="0" ClipToBounds="True" IsHitTestVisible="False" />
+                <ContentPresenter Name="PART_SelectedContentHost" Content="{TemplateBinding SelectedContent}"
+                                  ContentTemplate="{TemplateBinding SelectedContentTemplate}" Margin="{TemplateBinding Padding}"
+                                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+              </Grid>
+            </ControlTemplate></TabControl.Template>
+            <TabItem Focusable="False" x:Name="FilesSidebarTab" AutomationProperties.Name="文件">
+        <controls:VirtualFolderTree x:Name="FolderTree" Focusable="False" NodeSelectionChanged="FolderSelectionChanged">
+          <controls:VirtualFolderTree.ItemTemplate>
+            <DataTemplate DataType="local:FolderNode">
+                <StackPanel Margin="{Binding TreeIndent}" VerticalAlignment="Center">
+              <TextBlock IsVisible="{Binding IsSection}" Text="{Binding Name}" FontSize="{DynamicResource LazyCatSmallUiFontSize}" FontWeight="SemiBold" Foreground="{DynamicResource LazyCatSecondaryTextBrush}" Margin="6,4,0,0" />
+                <Grid Classes="folder-tree-content" ColumnDefinitions="36,Auto,*" MinHeight="{DynamicResource TreeViewItemMinHeight}" IsVisible="{Binding !IsSection}">
+                  <ToggleButton Theme="{StaticResource FolderTreeExpander}" IsChecked="{Binding IsExpanded, Mode=TwoWay}"
+                                IsVisible="{Binding HasExpander}" AutomationProperties.Name="展开或收起" />
+                <Border Grid.Column="1" IsVisible="{DynamicResource LazyCatShowTreeIcons}" Width="18" Margin="0,0,6,0" VerticalAlignment="Center">
+                  <Grid IsVisible="{Binding !IsPlaceholder}">
+                  <Path IsVisible="{Binding #TreeSystemIcon.Source, Converter={x:Static converters:ObjectConverters.IsNull}}" Width="16" Height="16" Stretch="Uniform"
+                        Stroke="{DynamicResource LazyCatFolderGlyphBrush}" StrokeThickness="1.4" StrokeLineCap="Round" StrokeJoin="Round"
+                        Data="{Binding IconData}" />
+                  <Image x:Name="TreeSystemIcon" Width="16" Height="16" Stretch="Uniform" Opacity="{Binding SystemIconOpacity}"
+                         AttachedToVisualTree="TreeIconAttached" DetachedFromVisualTree="TreeIconDetached" DataContextChanged="TreeIconContextChanged"
+                         EffectiveViewportChanged="TreeIconViewportChanged" />
+                  <Rectangle Width="16" Height="16" Fill="{DynamicResource LazyCatSecondaryTextBrush}" Opacity="{Binding IconMaskOpacity}"
+                             IsVisible="{Binding #TreeSystemIcon.Source, Converter={x:Static converters:ObjectConverters.IsNotNull}}"
+                             RenderOptions.BitmapInterpolationMode="HighQuality">
+                    <Rectangle.OpacityMask><ImageBrush Source="{Binding #TreeSystemIcon.Source}" Stretch="Uniform" /></Rectangle.OpacityMask>
+                  </Rectangle>
+                  </Grid>
+                </Border>
+                <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" />
+              </Grid>
+              </StackPanel>
+            </DataTemplate>
+          </controls:VirtualFolderTree.ItemTemplate>
+        </controls:VirtualFolderTree>
+            </TabItem>
+            <TabItem Focusable="False" x:Name="ContentsSidebarTab" AutomationProperties.Name="目录">
+              <Border x:Name="DocumentContentsPanel" Background="Transparent">
+                <Grid>
+                  <TextBlock x:Name="DocumentContentsNotice" IsVisible="False" Margin="10,12" TextWrapping="Wrap" Foreground="{DynamicResource LazyCatSecondaryTextBrush}" />
+                  <TreeView x:Name="DocumentContentsTree" Classes="selection-list" IsVisible="False" Background="Transparent" BorderThickness="0" Padding="0,4"
+                            ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <TreeView.ItemTemplate>
+                      <TreeDataTemplate ItemsSource="{Binding Children}">
+                        <Border Classes.current-chapter="{Binding IsCurrentChapter}" Margin="0,3" CornerRadius="3" PointerReleased="ContentsRowPointerReleased">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBlock Text="{Binding Title}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource LazyCatTextBrush}" />
+                          <controls:ReadingNavigationIndicator Grid.Column="1" Label="{Binding PageNumber}" Status="{Binding Status}" Margin="8,0,4,0" Foreground="{DynamicResource LazyCatSecondaryTextBrush}" />
+                        </Grid>
+                        </Border>
+                      </TreeDataTemplate>
+                    </TreeView.ItemTemplate>
+                    <TreeView.Styles>
+                      <Style Selector="TreeViewItem"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" /></Style>
+                      <Style Selector="Border.current-chapter"><Setter Property="Background" Value="#27808080" /></Style>
+                    </TreeView.Styles>
+                  </TreeView>
+                </Grid>
+              </Border>
+            </TabItem>
+            <TabItem Focusable="False" x:Name="BookmarksSidebarTab" AutomationProperties.Name="书签">
+              <Border x:Name="DocumentBookmarksPanel" Background="Transparent" />
+            </TabItem>
+          </TabControl>
+        </DockPanel>
+        <Border x:Name="PropertiesCard" Grid.Row="0" ZIndex="10" VerticalAlignment="Bottom" Height="320" Margin="0" CornerRadius="0" ClipToBounds="True"
+                BorderBrush="{DynamicResource LazyCatSeparatorBrush}" BorderThickness="0,1,0,0" Background="{DynamicResource LazyCatSidebarBrush}">
+      <DockPanel x:Name="PropertiesSidebar" Background="{DynamicResource LazyCatSidebarBrush}">
+          <Border DockPanel.Dock="Top" Height="30" BorderBrush="Transparent" BorderThickness="0,0,0,1">
+            <DockPanel>
+              <ToggleButton x:Name="PropertiesPinButton" DockPanel.Dock="Right" Classes="sidebar-pin" IsChecked="True" Click="SidebarPinClick" AutomationProperties.Name="固定属性">
+                <Path Classes="sidebar-icon" Data="M 6,2 H 14 M 7,2 V 8 L 4,12 V 13 H 16 V 12 L 13,8 V 2 M 10,13 V 19" />
+              </ToggleButton>
+              <TextBlock  Text="属性" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource LazyCatSecondaryTextBrush}" FontSize="12" />
+            </DockPanel>
+          </Border>
+
+        <controls:FilePropertiesPanel x:Name="PropertiesPanel" />
+      </DockPanel>
+        </Border>
+      </Grid>
+      </Grid>
+      <GridSplitter x:Name="SidebarSplitter" Grid.Column="1" Background="{DynamicResource LazyCatSplitterBrush}" ResizeDirection="Columns" />
+      <Grid Grid.Column="2" RowDefinitions="*,Auto">
+
+      <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Background="{DynamicResource LazyCatReaderBrush}">
+        <StackPanel x:Name="ReadingActions" Grid.Column="0" Width="36" IsVisible="False" Margin="8,16,8,0" Spacing="8">
+        <Button x:Name="TextBookmarkButton" Classes="reader-action" IsVisible="False"
+                ZIndex="20" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0"
+                Width="36" Height="36" MinWidth="0" MinHeight="0" CornerRadius="18" Padding="0"
+                Background="{DynamicResource LazyCatInspectorBrush}" Foreground="{DynamicResource LazyCatTextBrush}"
+                BorderBrush="{DynamicResource LazyCatSeparatorBrush}" BorderThickness="1"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                AutomationProperties.Name="添加书签">
+          <Path x:Name="TextBookmarkGlyph" Width="12" Height="18" Stretch="Fill"
+                Data="{StaticResource LazyCatBookmarkGeometry}" StrokeThickness="1.5" StrokeLineCap="Round" StrokeJoin="Round">
+            <Path.Styles>
+              <Style Selector="Path">
+                <Setter Property="Stroke" Value="{DynamicResource LazyCatTextBrush}" />
+                <Setter Property="Fill" Value="White" />
+              </Style>
+              <Style Selector="Path.bookmarked">
+                <Setter Property="Stroke" Value="Crimson" />
+                <Setter Property="Fill" Value="Crimson" />
+              </Style>
+            </Path.Styles>
+          </Path>
+        </Button>
+        </StackPanel>
+      <Grid Grid.Column="1" Background="{DynamicResource LazyCatReaderBrush}" ClipToBounds="True" x:Name="ReaderArea" Focusable="True">
+          <controls:FileGrid x:Name="FileList" IsVisible="False" Margin="8" EntrySelectionChanged="FileSelectionChanged" KeyDown="FileListKeyDown" />
+        <ScrollViewer x:Name="ImageViewer" IsVisible="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+          <Grid x:Name="PageSpread" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" VerticalAlignment="Center" UseLayoutRounding="False">
+            <Border x:Name="VacantPage" Grid.Column="1" IsVisible="False" Background="{DynamicResource LazyCatBlankPageBrush}" />
+            <Image x:Name="PageImage" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Image x:Name="SecondPageImage" Grid.Column="1" Stretch="Uniform" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Grid>
+        </ScrollViewer>
+        <controls:ReadingPageStrip x:Name="PageStrip" IsVisible="False" Background="{Binding #ReaderArea.Background}" />
+        <ContentControl x:Name="VideoContainer" IsVisible="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        <controls:SpreadsheetViewer x:Name="SpreadsheetView" IsVisible="False" />
+        <controls:TextReaderView x:Name="TextView" IsVisible="False" />
+        <controls:EpubReaderView x:Name="EpubView" IsVisible="False" Background="{Binding #ReaderArea.Background}" />
+        <controls:MarkdownReaderView x:Name="MarkdownView" IsVisible="False" />
+        <controls:PageTurnOverlay x:Name="PageTurnEffect" IsVisible="False" IsHitTestVisible="False" ClipToBounds="True" />
+        <Canvas IsHitTestVisible="False">
+          <controls:ReadingHoldIndicator x:Name="ReadingHoldProgress" Width="{x:Static controls:ReadingHoldIndicator.DisplaySize}"
+                                         Height="{x:Static controls:ReadingHoldIndicator.DisplaySize}" IsVisible="False" RingBrush="{DynamicResource LazyCatHoldBrush}" />
+        </Canvas>
+        <Border x:Name="ReadingLoadingIndicator" IsVisible="False" Background="#DD333333" Padding="14,7" Margin="12"
+                HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" CornerRadius="4">
+          <TextBlock x:Name="ReadingLoadingText" Foreground="White" />
+        </Border>
+        <Border x:Name="ArchiveDeletionNotice" ZIndex="1" IsVisible="False" IsHitTestVisible="False"
+                Background="{DynamicResource LazyCatFloatingNoticeBrush}" CornerRadius="6" Padding="12,7"
+                Margin="16" Width="360" HorizontalAlignment="Center" VerticalAlignment="Bottom">
+          <StackPanel Spacing="6">
+            <TextBlock x:Name="ArchiveDeletionNoticeText" FontSize="13" HorizontalAlignment="Center"
+                       Foreground="{DynamicResource LazyCatFloatingNoticeTextBrush}" />
+            <ProgressBar x:Name="ArchiveDeletionProgressBar" Maximum="100" Height="4"
+                         Foreground="{DynamicResource LazyCatFloatingNoticeTextBrush}"
+                         Background="{DynamicResource LazyCatFloatingNoticeTrackBrush}" />
+          </StackPanel>
+        </Border>
+        <StackPanel x:Name="WelcomePanel" Margin="24,20" Spacing="16" HorizontalAlignment="Left" VerticalAlignment="Top">
+          <StackPanel x:Name="LegacyWelcomeContent" Spacing="16">
+          <controls:ProductBrand HorizontalAlignment="Left" />
+          <StackPanel Spacing="6">
+            <TextBlock Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="支持以下格式" />
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16">
+              <TextBlock Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="图片" />
+              <StackPanel Grid.Column="1">
+                <TextBlock Foreground="{DynamicResource LazyCatReaderTextBrush}" TextWrapping="Wrap" Text=".jpg、.jpeg、.png、.bmp、.webp、.gif、.avif、.avifs、.tif、" />
+                <TextBlock Foreground="{DynamicResource LazyCatReaderTextBrush}" TextWrapping="Wrap" Text=".tiff、.heic、.heif、.jxr、.wdp、.hdp、.ico、.apng" />
+              </StackPanel>
+              <TextBlock Grid.Row="1" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="文档" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Foreground="{DynamicResource LazyCatReaderTextBrush}" TextWrapping="Wrap" Text=".txt、.md、.pdf、.docx、.pptx、.xlsx、.csv" />
+              <TextBlock Grid.Row="2" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="电子书" />
+              <TextBlock Grid.Row="2" Grid.Column="1" Foreground="{DynamicResource LazyCatReaderTextBrush}" TextWrapping="Wrap" Text=".epub、.mobi、.azw3" />
+              <TextBlock Grid.Row="3" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="压缩包" />
+              <TextBlock Grid.Row="3" Grid.Column="1" Foreground="{DynamicResource LazyCatReaderTextBrush}" TextWrapping="Wrap" Text=".zip、.cbz、.rar、.cbr、.7z、.cb7、.tar、.cbt" />
+              <TextBlock Grid.Row="4" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="音频" />
+              <StackPanel Grid.Row="4" Grid.Column="1">
+                <TextBlock Foreground="{DynamicResource LazyCatReaderTextBrush}" TextWrapping="Wrap" Text=".mp3、.wav、.flac、.aac、.m4a、.m4b、.ogg、.oga、.opus、" />
+                <TextBlock Foreground="{DynamicResource LazyCatReaderTextBrush}" TextWrapping="Wrap" Text=".wma、.aiff、.aif、.aifc、.caf、.ape、.wv、.ac3、.mka" />
+              </StackPanel>
+              <TextBlock Grid.Row="5" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="视频" />
+              <StackPanel Grid.Row="5" Grid.Column="1">
+                <TextBlock Foreground="{DynamicResource LazyCatReaderTextBrush}" TextWrapping="Wrap" Text=".mov、.mp4、.m4v、.avi、.mkv、.webm、.mpg、.mpeg、.ts、" />
+                <TextBlock Foreground="{DynamicResource LazyCatReaderTextBrush}" TextWrapping="Wrap" Text=".mts、.m2ts、.wmv、.flv、.3gp、.mxf、.vob、.ogv" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Foreground="{DynamicResource LazyCatReaderTextBrush}" TextWrapping="Wrap" Text="音视频播放取决于系统解码能力。" />
+          </StackPanel>
+          <StackPanel Spacing="6">
+          <TextBlock Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="常用快捷键" />
+          <Grid ColumnDefinitions="220,160" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+            <TextBlock Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="移动至下一张"/><TextBlock x:Name="NextShortcutText" Grid.Column="1" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="→ / 鼠标左键"/>
+            <TextBlock Grid.Row="1" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="回到上一张"/><TextBlock x:Name="PreviousShortcutText" Grid.Row="1" Grid.Column="1" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="← / 鼠标右键"/>
+            <TextBlock Grid.Row="2" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="第一张 / 最后一张"/><TextBlock Grid.Row="2" Grid.Column="1" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="Home / End"/>
+            <TextBlock Grid.Row="3" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="打开文件"/><TextBlock x:Name="OpenFileShortcut" Grid.Row="3" Grid.Column="1" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="Ctrl+O"/>
+            <TextBlock Grid.Row="4" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="打开文件夹"/><TextBlock x:Name="OpenFolderShortcut" Grid.Row="4" Grid.Column="1" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="Ctrl+D"/>
+            <TextBlock Grid.Row="5" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="全屏 / 退出全屏"/><TextBlock x:Name="FullscreenShortcut" Grid.Row="5" Grid.Column="1" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="F11 / Esc"/>
+            <TextBlock Grid.Row="6" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="显示 / 隐藏导航面板"/><TextBlock Grid.Row="6" Grid.Column="1" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="Tab"/>
+            <TextBlock Grid.Row="9" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="打开阅读菜单"/><TextBlock x:Name="ReadingContextHint" Grid.Row="9" Grid.Column="1" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="长按鼠标右键" />
+            <TextBlock x:Name="MacShortcutHint" Grid.Row="7" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="Mac 打开快捷键使用 ⌘"/>
+            <TextBlock Grid.Row="8" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="上一级 / 刷新目录"/><TextBlock x:Name="ParentRefreshShortcut" Grid.Row="8" Grid.Column="1" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="Backspace / F5"/>
+            <TextBlock Grid.Row="10" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="切换单页 / 双页"/><TextBlock Grid.Row="10" Grid.Column="1" Foreground="{DynamicResource LazyCatReaderTextBrush}" Text="空格" />
+          </Grid>
+          </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+      </Grid>
+
+      </Grid>
+
+    </Grid>
+  </DockPanel>
+</Window>

@@ -1,0 +1,33 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="using:LazyCat.Controls">
+  <Style Selector="Button.index-tab">
+    <Setter Property="Width" Value="52" /><Setter Property="Height" Value="88" /><Setter Property="Margin" Value="0" />
+    <Setter Property="MinWidth" Value="0" /><Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" /><Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource LazyCatTextBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource LazyCatHeaderBrush}" />
+    <Setter Property="Template"><ControlTemplate>
+      <Grid>
+        <Path Name="IndexTabOutline" Data="M 52,0 C 46,9 39,5 30,5 H 20 C 9,5 4,13 4,23 V 49 C 4,60 12,66 23,66 H 38 C 46,66 48,69 52,72"
+              Stretch="Fill" Fill="{TemplateBinding Background}" Stroke="{DynamicResource LazyCatSeparatorBrush}" StrokeThickness="1" />
+        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                          Margin="{TemplateBinding Padding}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+      </Grid>
+    </ControlTemplate></Setter>
+  </Style>
+  <Style Selector="Button.index-tab.active"><Setter Property="Background" Value="{DynamicResource LazyCatSidebarBrush}" /><Setter Property="ZIndex" Value="2" /></Style>
+  <Style Selector="Button.index-tab:pointerover"><Setter Property="Background" Value="{DynamicResource LazyCatSelectionBrush}" /></Style>
+  <Style Selector="Button.index-tab.active TextBlock"><Setter Property="FontWeight" Value="SemiBold" /></Style>
+  <Style Selector="Button.index-tab.active:pointerover"><Setter Property="Background" Value="{DynamicResource LazyCatSidebarBrush}" /></Style>
+  <Style Selector="Button.settings-tab">
+    <Setter Property="Template"><ControlTemplate>
+      <Grid>
+        <controls:SettingsTabOutline Fill="{TemplateBinding Background}" Stroke="{DynamicResource LazyCatSeparatorBrush}" />
+        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                          Margin="{TemplateBinding Padding}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+      </Grid>
+    </ControlTemplate></Setter>
+  </Style>
+</Styles>
