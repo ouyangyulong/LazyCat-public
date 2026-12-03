@@ -40,10 +40,8 @@
 ## 下载
 
 - macOS Apple Silicon 预览版，需 macOS 14 或更新版本。[下载 DMG](https://github.com/ouyangyulong/LazyCat-public/releases/download/v1.0.0-mac-preview.1/LazyCat-v1.0.0-macos-arm64.dmg)
-- Windows x64 完整便携版，内置 .NET 10 和 WebView2。[下载完整 ZIP](https://github.com/ouyangyulong/LazyCat-public/releases/download/v1.0.0-windows-beta.1/LazyCat-Windows-x64-beta.zip)
-- Windows x64 精简便携版，需预装 .NET 10 Runtime（x64）和 WebView2 Evergreen Runtime。[下载精简 ZIP](https://github.com/ouyangyulong/LazyCat-public/releases/download/v1.0.0-windows-beta.1/LazyCat-Windows-x64-slim.zip)
-
-各安装包的 SHA-256 校验文件见 [Releases](https://github.com/ouyangyulong/LazyCat-public/releases)。
+- Windows x64 完整版。[下载完整 ZIP](https://github.com/ouyangyulong/LazyCat-public/releases/download/v1.0.0-windows-beta.1/LazyCat-Windows-x64-beta.zip)
+- Windows x64 精简版，需预装 .NET 10 Runtime（x64）和 WebView2 Evergreen Runtime 两个组件。[下载精简 ZIP](https://github.com/ouyangyulong/LazyCat-public/releases/download/v1.0.0-windows-beta.1/LazyCat-Windows-x64-slim.zip)
 
 ## 许可证
 
