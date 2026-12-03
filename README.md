@@ -37,6 +37,10 @@
 
 也可运行 `dotnet build LazyCat.sln -c Release` 构建主程序。核心、单实例、桌面和 EPUB 检查位于 `tests/`。Mac 应用打包使用 `scripts/package-mac.sh`，需要 macOS 系统工具。Windows 自包含构建命令见 [Windows 回归工作流](.github/workflows/windows-regression.yml)。
 
+## 下载
+- macOS：
+- Windows
+
 ## 许可证
 
 LazyCat 自有代码采用 [PolyForm Noncommercial 1.0.0](LICENSE)。第三方组件保留各自的许可和版权声明，见 [第三方组件](THIRD_PARTY_NOTICES.md)。
